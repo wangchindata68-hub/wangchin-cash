@@ -1,0 +1,1030 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>บันทึกรับ-จ่ายเงินสดประจำวัน · สหกรณ์การเกษตรวังชิ้น จำกัด</title>
+<link rel="icon" type="image/jpeg" href="app-icon.jpg">
+<link rel="apple-touch-icon" href="app-icon.jpg">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#143A68">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#E3E8EF;color:#0B1220;font-family:'Sarabun',system-ui,sans-serif;font-size:15px}
+a{color:#143A68}
+button,input,select{font-family:inherit;font-size:15px}
+.wrap{width:100%;max-width:none;margin:0;padding:20px 24px 48px;box-sizing:border-box;display:flex;flex-direction:column;gap:18px}
+.card{background:#fff;border:1px solid #BFC9D6;border-radius:12px;padding:18px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.row{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start}
+.grow1{flex:1 1 340px}.grow2{flex:2 1 560px}
+h1{margin:0;font-size:24px}h2{margin:0;font-size:18px}
+.muted{color:#364152;font-size:13px}
+.f{display:flex;flex-direction:column;gap:6px}
+.f label{font-size:13px;font-weight:600;color:#1C2633}
+.f input,.f select{height:44px;border:1px solid #A3AFBF;border-radius:8px;padding:0 12px;background:#fff;color:#0B1220;width:100%}
+input[type="date"]{position:relative;color:transparent !important;cursor:pointer}
+input[type="date"]::before{content:attr(data-dmy);position:absolute;left:12px;top:50%;transform:translateY(-50%);color:#0B1220;pointer-events:none;white-space:nowrap}
+input[type="date"][data-dmy=""]::before{content:"วว/ดด/ปปปป";color:#5B6677}
+input[type="date"]::-webkit-datetime-edit{color:transparent}
+input[type="date"]::-webkit-calendar-picker-indicator{cursor:pointer;position:relative;z-index:2;opacity:.75}
+.btn{height:44px;padding:0 18px;border:none;border-radius:10px;font-weight:600;cursor:pointer;background:#143A68;color:#fff}
+.btn.sec{background:#fff;color:#143A68;border:1px solid #143A68}
+.btn.in{background:#0A5A45}.btn.out{background:#8C3D0F}.btn.danger{background:#fff;color:#8C1A11;border:1px solid #DB8A80}
+.btn.sm{height:34px;padding:0 10px;font-size:13px;border-radius:8px}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;background:#CFD7E2;padding:4px;border-radius:10px}
+.tabs button{border:none;background:transparent;padding:10px 14px;border-radius:8px;font-weight:600;color:#1C2633;cursor:pointer}
+.tabs button.on{background:#fff;color:#0B1220;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:#DAE1EB;padding:4px;border-radius:10px}
+.seg button{height:44px;border:none;border-radius:8px;font-weight:600;cursor:pointer;background:transparent;color:#1C2633}
+.seg button.on-in{background:#0A5A45;color:#fff}.seg button.on-out{background:#8C3D0F;color:#fff}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+.kpi{border-radius:10px;padding:10px 12px;background:#E9EEF4}.kpi b{display:block;font-size:19px}
+.kpi.in{background:#CFEBDD;color:#05432F}.kpi.out{background:#F5D9C4;color:#6A2C07}.kpi.bal{background:#D2E0F2;color:#143A68}
+.scroll{overflow-x:auto}
+table.t{width:100%;border-collapse:separate;border-spacing:0;font-size:14px}
+.t th{background:#DAE1EB;color:#1C2633;font-weight:600;text-align:left;padding:9px 10px;border-bottom:1px solid #B3BECC;white-space:nowrap}
+.t td{padding:8px 10px;border-bottom:1px solid #C8D0DB;vertical-align:top}
+.t tfoot td{background:#E9EEF4;font-weight:700;border-top:2px solid #A3AFBF}
+.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.chip{display:inline-block;white-space:nowrap;font-size:12px;font-weight:600;padding:2px 9px;border-radius:999px;background:#DAE1EB;color:#1C2633}
+.chip.g{background:#CFEBDD;color:#05432F}.chip.o{background:#F5D9C4;color:#6A2C07}.chip.y{background:#FBE7AA;color:#5A3C00}
+.chip.r{background:#F8D0CA;color:#8C1A11}.chip.b{background:#D2E0F2;color:#143A68}
+tr.cx td{color:#5B6677;text-decoration:line-through}
+tr.cx td.keep{text-decoration:none}
+.cnt{width:90px;height:38px;border:1px solid #A3AFBF;border-radius:6px;padding:0 8px;text-align:right}
+.recon-in{width:100%;height:36px;border:1px solid #A3AFBF;border-radius:6px;padding:0 8px;background:#fff;color:#0B1220}
+.recon-amt{width:120px;height:36px;border:1px solid #A3AFBF;border-radius:6px;padding:0 8px;text-align:right;background:#fff;color:#0B1220}
+.diff{display:flex;justify-content:space-between;padding:12px 14px;border-radius:8px;font-weight:600}
+.err{color:#8C1A11;font-size:13px}
+.ok{color:#05432F;font-size:13px}
+.hidden{display:none !important}
+#fileModal{position:fixed;inset:0;background:rgba(11,18,32,.6);z-index:7;display:flex;align-items:center;justify-content:center;padding:20px}
+#fileModal .box{background:#fff;border-radius:12px;width:min(960px,100%);height:min(90vh,1100px);display:flex;flex-direction:column;overflow:hidden}
+#fileModal .bar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;border-bottom:1px solid #DDE3EA}
+#fileModal .view{flex:1;overflow:auto;display:flex;align-items:flex-start;justify-content:center;background:#F3F5F8}
+#fileModal img{max-width:100%;height:auto;display:block;margin:12px auto}
+#fileModal iframe{width:100%;height:100%;border:0}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#0B1220;color:#fff;padding:12px 18px;border-radius:10px;z-index:9;max-width:90vw}
+#busy{position:fixed;inset:0;background:rgba(255,255,255,.5);z-index:8;display:flex;align-items:center;justify-content:center;font-weight:600}
+.login{max-width:420px;margin:10vh auto 0}
+/* กระดาษรายงาน */
+.paper{width:794px;max-width:100%;min-height:1050px;margin:0 auto;background:#fff;box-shadow:0 2px 14px rgba(20,30,45,.14);padding:40px 44px;display:flex;flex-direction:column;gap:14px;font-size:13px}
+.paper .t{font-size:12.5px}.paper .t th{background:#DAE1EB;border-top:1px solid #6F7C8E;border-bottom:1px solid #6F7C8E;padding:6px 8px}
+.paper .t td{padding:5px 8px}
+.paper .t tfoot td{border-bottom:3px double #6F7C8E;background:#fff}
+.sign{margin-top:auto;display:grid;grid-template-columns:repeat(3,1fr);gap:20px;text-align:center;padding-top:40px;font-size:12.5px}
+.sign div div{border-top:1px dotted #364152;padding-top:6px}
+.pagebreak{break-before:page}
+@media print{
+  @page{size:A4;margin:12mm}
+  body{background:#fff}
+  body *{visibility:hidden}
+  #paper,#paper *{visibility:visible}
+  #paper{position:absolute;left:0;top:0;width:100%;box-shadow:none;padding:0;min-height:0}
+}
+/* ปรับความคมชัดตัวอักษรและตัวเลข */
+body{font-weight:500}
+h1,h2{font-weight:700}
+.t td{color:#0B1220}
+.num{font-weight:600;color:#0B1220}
+.t tfoot td.num,.t tfoot td{color:#0B1220}
+.kpi b{font-weight:700;font-size:20px}
+.chip{font-weight:700}
+.brand{display:flex;align-items:center;gap:12px}
+.brand-logo{width:54px;height:54px;object-fit:contain;border-radius:10px;background:#fff;padding:3px;border:1px solid #C8D0DB;flex-shrink:0}
+</style>
+</head>
+<body>
+<div id="busy" class="hidden">กำลังโหลด...</div>
+<div id="toast" class="hidden"></div>
+<div id="fileModal" class="hidden"><div class="box"><div class="bar"><b id="fmTitle">เอกสารแนบ</b><span class="row" style="gap:8px"><a class="btn sec sm" id="fmOpen" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;text-decoration:none">ดาวน์โหลด</a><button class="btn sm" type="button" id="fmClose">ปิด</button></span></div><div class="view" id="fmView"></div></div></div>
+<input type="file" id="attachPick" accept="application/pdf,image/jpeg,image/png,image/webp" class="hidden">
+
+<!-- เข้าระบบ -->
+<div id="vLogin" class="wrap hidden">
+  <div class="card login">
+    <div class="brand">
+      <img class="brand-logo" src="coop-logo.jpg" alt="โลโก้สหกรณ์การเกษตรวังชิ้น จำกัด">
+      <div>
+        <div class="muted">สหกรณ์การเกษตรวังชิ้น จำกัด</div>
+        <h1>บันทึกรับ-จ่ายเงินสดประจำวัน</h1>
+      </div>
+    </div>
+    <div class="muted">เข้าระบบด้วยอีเมลและรหัสผ่านที่ผู้ดูแลระบบตั้งให้</div>
+    <form id="fLogin" class="card" style="border:none;padding:0">
+      <div class="f"><label for="lgEmail">อีเมล</label><input id="lgEmail" type="email" autocomplete="username" required></div>
+      <div class="f"><label for="lgPw">รหัสผ่าน</label><input id="lgPw" type="password" autocomplete="current-password" required></div>
+      <div id="lgErr" class="err"></div>
+      <button class="btn" type="submit">เข้าระบบ</button>
+    </form>
+  </div>
+</div>
+
+<!-- เปลี่ยนรหัสผ่าน -->
+<div id="vPw" class="wrap hidden">
+  <div class="card login">
+    <h2>เปลี่ยนรหัสผ่าน</h2>
+    <div id="pwNote" class="muted"></div>
+    <form id="fPw" class="card" style="border:none;padding:0">
+      <div class="f"><label for="pwOld">รหัสผ่านเดิม</label><input id="pwOld" type="password" autocomplete="current-password" required></div>
+      <div class="f"><label for="pwNew">รหัสผ่านใหม่ (อย่างน้อย 8 ตัวอักษร)</label><input id="pwNew" type="password" autocomplete="new-password" minlength="8" required></div>
+      <div class="f"><label for="pwNew2">ยืนยันรหัสผ่านใหม่</label><input id="pwNew2" type="password" autocomplete="new-password" minlength="8" required></div>
+      <div id="pwErr" class="err"></div>
+      <div class="row"><button class="btn" type="submit">บันทึกรหัสผ่าน</button><button class="btn sec" type="button" id="pwBack">กลับ</button></div>
+    </form>
+  </div>
+</div>
+
+<!-- หน้าหลัก -->
+<div id="vMain" class="wrap hidden">
+  <header class="row" style="justify-content:space-between;align-items:center">
+    <div class="brand">
+      <img class="brand-logo" src="coop-logo.jpg" alt="โลโก้สหกรณ์การเกษตรวังชิ้น จำกัด">
+      <div>
+        <div class="muted" id="hdOrg"></div>
+        <h1>บันทึกรับ-จ่ายเงินสดประจำวัน</h1>
+      </div>
+    </div>
+    <div class="row" style="align-items:center;gap:10px;font-size:14px">
+      <span id="hdUser"></span>
+      <button class="btn sec sm" id="btnPw">เปลี่ยนรหัสผ่าน</button>
+      <button class="btn sec sm" id="btnLogout">ออกจากระบบ</button>
+    </div>
+  </header>
+  <nav class="tabs" id="tabs"></nav>
+
+  <!-- 1 บันทึกประจำวัน -->
+  <section id="tDaily" class="tab">
+    <div class="row" style="align-items:flex-end">
+      <div class="f" style="width:180px"><label for="dDate">วันที่</label><input id="dDate" type="date"></div>
+      <div class="f" style="width:220px" id="dUnitBox"><label for="dUnit">จุดบริการ</label><select id="dUnit"></select></div>
+      <span id="dLock"></span>
+    </div>
+    <div class="row" style="margin-top:16px">
+      <div class="card grow1" id="formCard">
+        <div class="row" style="justify-content:space-between;align-items:center"><h2>① ฟอร์มบันทึก</h2><span class="muted" id="fHint"></span></div>
+        <div class="seg"><button type="button" id="segIn">บันทึกรับเงิน</button><button type="button" id="segOut">บันทึกจ่ายเงิน</button></div>
+        <form id="fTxn" style="display:flex;flex-direction:column;gap:12px">
+          <div class="f"><label for="fAcc" id="fAccLbl">ชื่อบัญชี</label>
+            <input id="fAccSearch" type="search" placeholder="พิมพ์ค้นหารหัส หรือชื่อบัญชี..." autocomplete="off">
+            <select id="fAcc" required></select>
+            <span class="muted">รายชื่อบัญชีกำหนดโดยผู้ดูแลระบบ ระบบเติมรหัสบัญชีให้อัตโนมัติ</span></div>
+          <div class="f"><label for="fDesc">รายละเอียด</label><input id="fDesc" maxlength="200" required></div>
+          <div class="f"><label for="fParty" id="fPartyLbl">รับเงินจาก</label><input id="fParty" maxlength="120"></div>
+          <div class="f"><label for="fAmt">จำนวนเงิน (บาท)</label><input id="fAmt" type="number" step="0.01" required style="text-align:right;font-size:18px;font-weight:600">
+            <span class="muted">ใส่เครื่องหมาย - หน้าจำนวนเงิน (เช่น -500) ในหมวดเดิมเพื่อหักล้างยอดที่ผิด พร้อมระบุเลขที่เดิมในช่องอ้างอิง (หรือใส่ 0 เมื่อกดแก้ไขรายการ)</span></div>
+          <div class="f"><label for="fRef">อ้างอิงเลขที่เดิม (ไม่บังคับ)</label><input id="fRef" maxlength="40" placeholder="ไม่บังคับ"></div>
+          <div class="f hidden" id="fEditReasonBox"><label for="fEditReason">เหตุผลที่แก้ไข</label><input id="fEditReason" maxlength="300" placeholder="ระบุเหตุผลอย่างน้อย 5 ตัวอักษร"></div>
+          <div class="f hidden" id="fFileBox"><label for="fFile">แนบใบเสร็จ / ใบเบิกเงิน (ไม่บังคับ)</label><input id="fFile" type="file" accept="application/pdf,image/jpeg,image/png,image/webp">
+            <span class="muted" id="fFileHint">PDF หรือรูปภาพ ไม่เกิน 5 MB · รูปถ่ายจะถูกย่อขนาดให้อัตโนมัติ</span></div>
+          <div id="fErr" class="err"></div>
+          <div class="row"><button class="btn in" type="submit" id="fSave" style="flex:1">บันทึกรับเงิน</button><button class="btn sec hidden" type="button" id="fCancelEdit">ยกเลิกการแก้ไข</button></div>
+        </form>
+      </div>
+      <div class="card grow2">
+        <div class="row" style="justify-content:space-between;align-items:center"><h2>② ตารางรับ-จ่ายเงินสดประจำวัน</h2><span class="muted" id="dUnitName"></span></div>
+        <div class="kpis" id="dKpis"></div>
+        <div class="scroll"><table class="t" id="dTable"></table></div>
+        <div id="dPending"></div>
+      </div>
+    </div>
+    <div class="card" style="margin-top:16px" id="countCard">
+      <div class="row" style="justify-content:space-between;align-items:center"><h2>③ ตารางตรวจนับเงินสดประจำวัน</h2><span class="muted" id="cInfo"></span></div>
+      <div class="row">
+        <div class="scroll" style="flex:3 1 480px"><table class="t" id="cTable"></table></div>
+        <div style="flex:2 1 340px;display:flex;flex-direction:column;gap:12px">
+          <div style="border:1px solid #BFC9D6;border-radius:10px;overflow:hidden">
+            <div class="diff" style="font-weight:400"><span>เงินสดที่นับได้</span><b id="cTotal">0.00</b></div>
+            <div class="diff" style="font-weight:400;border-top:1px solid #C8D0DB"><span>ยอดคงเหลือตามบัญชี</span><b id="cBook">0.00</b></div>
+            <div class="diff" id="cDiffBox" style="border-top:1px solid #C8D0DB"><span id="cDiffLbl">ผลต่างเงินสด</span><b id="cDiff">0.00</b></div>
+            <div class="diff" style="font-weight:400;border-top:1px solid #C8D0DB"><span>รวมรายการชี้แจง</span><b id="cReconTotal">0.00</b></div>
+            <div class="diff" style="font-weight:600;border-top:1px solid #C8D0DB;background:#E9EEF4"><span>รวมเงินสดนับได้ + ชี้แจง</span><b id="cAdjTotal">0.00</b></div>
+            <div class="diff" id="cNetDiffBox" style="border-top:1px solid #C8D0DB"><span id="cNetDiffLbl">ผลต่างสุทธิ</span><b id="cNetDiff">0.00</b></div>
+          </div>
+          <div class="f">
+            <div class="row" style="justify-content:space-between;align-items:center">
+              <label>รายการชี้แจง (กรณีเงินขาด/เกิน)</label>
+              <button class="btn sec sm" type="button" id="cAddRecon">+ เพิ่มรายการ</button>
+            </div>
+            <span class="muted">ใส่ยอดบวก (+) เช่น เงินทอนตามจุด/รอเบิกจ่าย หรือยอดลบ (-) กรณีเงินเกิน/รอส่ง</span>
+            <div class="scroll">
+              <table class="t" id="cReconTable">
+                <thead><tr><th>รายละเอียด</th><th class="num" style="width:130px">จำนวนเงิน</th><th style="width:54px"></th></tr></thead>
+                <tbody id="cReconBody"></tbody>
+              </table>
+            </div>
+            <div id="cLegacyNote" class="muted hidden"></div>
+          </div>
+          <div id="cErr" class="err"></div>
+          <button class="btn sec" id="cSave">บันทึกผลตรวจนับ</button>
+          <button class="btn" id="cClose">ยืนยันผลตรวจนับ / ปิดยอดประจำวัน</button>
+          <button class="btn in hidden" id="cVerify">ยืนยันการตรวจสอบ (หัวหน้าจุดบริการ)</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2 รายงาน -->
+  <section id="tReport" class="tab hidden">
+    <div class="card">
+      <div class="row" style="align-items:flex-end">
+        <div class="f" style="flex:2 1 220px"><label for="rType">ประเภทรายงาน</label>
+          <select id="rType"><option value="daily">รายงานรับ-จ่ายเงินสดประจำวัน</option><option value="count">รายงานตรวจนับเงินสดประจำวัน</option><option value="acc">สรุปรับ-จ่ายตามชื่อบัญชี</option></select></div>
+        <div class="f" style="flex:1 1 150px"><label for="rFrom">ตั้งแต่วันที่</label><input id="rFrom" type="date"></div>
+        <div class="f" style="flex:1 1 150px"><label for="rTo">ถึงวันที่</label><input id="rTo" type="date"></div>
+        <div class="f" style="flex:1 1 180px"><label for="rUnit">จุดบริการ</label><select id="rUnit"></select></div>
+        <button class="btn sec" id="rLoad">เรียกดูรายงาน</button>
+        <button class="btn" id="rPrint" disabled>พิมพ์ / บันทึกเป็น PDF</button>
+      </div>
+      <div class="muted">กด "พิมพ์ / บันทึกเป็น PDF" แล้วเลือกปลายทาง "บันทึกเป็น PDF" ในหน้าต่างพิมพ์</div>
+    </div>
+    <div id="paper" class="paper" style="margin-top:16px"><div class="muted">เลือกเงื่อนไขแล้วกด "เรียกดูรายงาน"</div></div>
+  </section>
+
+  <!-- 3 ภาพรวม -->
+  <section id="tOverview" class="tab hidden">
+    <div class="row" style="align-items:flex-end"><div class="f" style="width:180px"><label for="oDate">วันที่</label><input id="oDate" type="date"></div><button class="btn sec" id="oLoad">แสดง</button></div>
+    <div class="kpis" id="oKpis" style="margin-top:16px"></div>
+    <div class="card" style="margin-top:16px"><h2>ยอดเงินสดแยกตามจุดบริการ</h2><div class="muted">กดชื่อจุดบริการเพื่อดูรายการของจุดนั้น</div><div class="scroll"><table class="t" id="oTable"></table></div></div>
+    <div class="card" style="margin-top:16px">
+      <div class="row" style="justify-content:space-between;align-items:center"><h2>รายการรับ-จ่ายเงิน ทุกจุดบริการ</h2><span class="muted" id="oPaySum"></span></div>
+      <div class="muted">ตรวจรายการรับ-จ่ายและเอกสารแนบได้ทันที · หมวดค่าใช้จ่าย (รหัส 5xxx) ที่ยังไม่แนบไฟล์จะแสดงเป็นสีเหลือง</div>
+      <form class="row" id="fOverviewPays" style="align-items:flex-end;gap:12px">
+        <div class="f" style="flex:1 1 170px"><label for="oPayUnit">จุดบริการ</label><select id="oPayUnit"></select></div>
+        <div class="f" style="flex:0 1 130px"><label for="oPayType">ประเภท</label><select id="oPayType"><option value="">ทั้งหมด</option><option value="รับ">รับ</option><option value="จ่าย">จ่าย</option></select></div>
+        <div class="f" style="flex:1 1 150px"><label for="oPayFrom">ตั้งแต่วันที่</label><input id="oPayFrom" type="date"></div>
+        <div class="f" style="flex:1 1 150px"><label for="oPayTo">ถึงวันที่</label><input id="oPayTo" type="date"></div>
+        <div class="f" style="flex:1 1 200px"><label for="oPayQ">ค้นหา</label><input id="oPayQ" type="search" placeholder="เลขที่ / บัญชี / รายละเอียด..." autocomplete="off"></div>
+        <button class="btn" type="submit" id="oPayLoad">ค้นหา</button>
+        <button class="btn sec" type="button" id="oPayReset">รีเซ็ต</button>
+      </form>
+      <div class="scroll"><table class="t" id="oPays"></table></div>
+    </div>
+    <div class="card" style="margin-top:16px"><h2>ความเคลื่อนไหวล่าสุด ทุกจุดบริการ</h2><div class="scroll"><table class="t" id="oLog"></table></div></div>
+  </section>
+
+  <!-- 4 ตรวจสอบย้อนกลับ -->
+  <section id="tAudit" class="tab hidden">
+    <form class="card" id="fAudit">
+      <div class="row" style="align-items:flex-end">
+        <div class="f" style="flex:2 1 220px"><label for="aDoc">เลขที่เอกสาร</label><input id="aDoc" placeholder="เช่น RV-NPN-691217-001"></div>
+        <div class="f" style="flex:1 1 150px"><label for="aDate">วันที่</label><input id="aDate" type="date"></div>
+        <div class="f" style="flex:1 1 180px" id="aUnitBox"><label for="aUnit">จุดบริการ</label><select id="aUnit"></select></div>
+        <div class="f" style="flex:1 1 180px"><label for="aEmail">ผู้ทำรายการ (อีเมล)</label><input id="aEmail"></div>
+        <button class="btn" type="submit">ค้นหา</button>
+      </div>
+    </form>
+    <div class="card hidden" id="aDocCard" style="margin-top:16px"></div>
+    <div class="card" style="margin-top:16px"><div class="row" style="justify-content:space-between"><h2>ประวัติ</h2><span class="muted">เรียงจากล่าสุด · แก้ไขหรือลบไม่ได้</span></div><div class="scroll"><table class="t" id="aTable"></table></div></div>
+  </section>
+
+  <!-- 5 ผู้ใช้งาน -->
+  <section id="tUsers" class="tab hidden">
+    <div class="row">
+      <form class="card grow1" id="fUser">
+        <h2 id="uTitle">เพิ่มผู้ใช้งานใหม่</h2>
+        <div class="f"><label for="uEmail">อีเมล</label><input id="uEmail" type="email" required></div>
+        <div class="f"><label for="uName">ชื่อ-สกุล</label><input id="uName" maxlength="100" required></div>
+        <div class="f"><label for="uRole">บทบาท</label><select id="uRole"><option>เจ้าหน้าที่การเงิน</option><option>หัวหน้าจุดบริการ</option><option>ผู้จัดการ</option><option>ผู้บริหาร</option><option>ผู้ดูแลระบบ</option></select></div>
+        <div class="f"><label for="uUnit">จุดบริการ</label><select id="uUnit"></select><span class="muted">ผู้จัดการ ผู้บริหาร และผู้ดูแลระบบ ระบบตั้งเป็นทุกจุดบริการให้อัตโนมัติ</span></div>
+        <div class="f" id="uPwBox"><label for="uPw">รหัสผ่านชั่วคราว (อย่างน้อย 8 ตัวอักษร)</label><input id="uPw" type="text" autocomplete="off"><span class="muted">แจ้งผู้ใช้ด้วยตนเอง ผู้ใช้ต้องเปลี่ยนรหัสผ่านเมื่อเข้าระบบครั้งแรก</span></div>
+        <div id="uErr" class="err"></div>
+        <div class="row"><button class="btn" type="submit" id="uSave">เพิ่มผู้ใช้</button><button class="btn sec hidden" type="button" id="uCancel">ยกเลิก</button></div>
+      </form>
+      <div class="card grow2"><h2>รายชื่อผู้ใช้งาน</h2><div class="scroll"><table class="t" id="uTable"></table></div>
+        <div class="muted">ไม่มีปุ่มลบ ผู้ที่ออกหรือย้ายงานให้ "ปิดใช้งาน" เพื่อเก็บร่องรอยให้ครบ</div></div>
+    </div>
+  </section>
+
+  <!-- 6 ผังบัญชี -->
+  <section id="tAccounts" class="tab hidden">
+    <div class="row">
+      <form class="card grow1" id="fAccount">
+        <h2 id="acTitle">เพิ่มชื่อบัญชี</h2>
+        <div class="f"><label for="acCode">รหัสบัญชี</label><input id="acCode" maxlength="20" required></div>
+        <div class="f"><label for="acName">ชื่อบัญชี</label><input id="acName" maxlength="120" required></div>
+        <div class="f"><label for="acType">ประเภท</label><select id="acType"><option>รับ</option><option>จ่าย</option></select></div>
+        <div class="f"><label for="acSort">ลำดับแสดง</label><input id="acSort" type="number" value="1"></div>
+        <div id="acErr" class="err"></div>
+        <div class="row"><button class="btn" type="submit" id="acSave">เพิ่มชื่อบัญชี</button><button class="btn sec hidden" type="button" id="acCancel">ยกเลิก</button></div>
+      </form>
+      <div class="card grow2">
+        <div class="row" style="justify-content:space-between;align-items:center">
+          <h2>ผังบัญชี</h2>
+          <div class="f" style="width:260px"><input id="acSearch" type="search" placeholder="ค้นหารหัส หรือชื่อบัญชี..." autocomplete="off"></div>
+        </div>
+        <div class="scroll"><table class="t" id="acTable"></table></div>
+        <div class="muted">บัญชีที่มีรายการแล้วแก้ชื่อได้ แต่เปลี่ยนประเภทไม่ได้ ถ้าไม่ใช้แล้วให้ "ปิดใช้"</div></div>
+    </div>
+  </section>
+</div>
+
+<script>
+var S = { token: null, boot: null, mode: 'รับ', day: null, editDoc: null, editUser: null, editAcc: null, accList: null, report: null, oPays: [], oPaysTruncated: false, oPaysTotal: 0 };
+var $ = function (id) { return document.getElementById(id); };
+function esc(v) { return String(v === null || v === undefined ? '' : v).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+function money(n) { return (n === null || n === undefined || n === '') ? '—' : Number(n).toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+function thDate(d) { if (!d) return ''; var p = d.split('-'); return p[2] + '/' + p[1] + '/' + (Number(p[0]) + 543); }
+function thDateTime(dt) {
+  dt = String(dt || '').trim();
+  if (!dt) return '';
+  var sp = dt.split(' ');
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(sp[0])) return dt;
+  return thDate(sp[0]) + (sp[1] ? ' ' + sp[1] : '');
+}
+var MONTHS = ['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
+function thLong(d) { var p = d.split('-'); return Number(p[2]) + ' ' + MONTHS[Number(p[1]) - 1] + ' ' + (Number(p[0]) + 543); }
+function toast(msg) { var t = $('toast'); t.textContent = msg; t.classList.remove('hidden'); clearTimeout(toast.h); toast.h = setTimeout(function () { t.classList.add('hidden'); }, 3500); }
+function show(id) { ['vLogin', 'vPw', 'vMain'].forEach(function (v) { $(v).classList.toggle('hidden', v !== id); }); }
+function busy(on) { $('busy').classList.toggle('hidden', !on); }
+
+var GAS_API_URL = 'https://script.google.com/macros/s/AKfycbyzEf4PuswayEpFhyHRtELT4dEN8XghhKOQ6HMBYSgwD0bwW5Rf_GjGJOyjFjBpp7x5/exec';
+function api(fn) {
+  var args = Array.prototype.slice.call(arguments, 1);
+  busy(true);
+  function handleErr(m) {
+    m = String(m || 'เกิดข้อผิดพลาดในการเชื่อมต่อ');
+    if (m.indexOf('SESSION_EXPIRED') >= 0) { signOut('หมดเวลาการใช้งาน กรุณาเข้าระบบใหม่'); return null; }
+    return new Error(m.replace(/^Exception:\s*/, '').replace(/^Error:\s*/, ''));
+  }
+  if (window.google && google.script && google.script.run) {
+    return new Promise(function (resolve, reject) {
+      google.script.run.withSuccessHandler(function (r) { busy(false); resolve(r); })
+        .withFailureHandler(function (e) {
+          busy(false);
+          var err = handleErr((e && e.message) || e);
+          if (err) reject(err);
+        })[fn].apply(null, args);
+    });
+  }
+  return fetch(GAS_API_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify({ fn: fn, args: args })
+  }).then(function (res) {
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    return res.json();
+  }).then(function (j) {
+    busy(false);
+    if (!j || !j.ok) {
+      var err = handleErr(j && j.error);
+      if (err) throw err;
+      return new Promise(function () {});
+    }
+    return j.data;
+  }).catch(function (e) {
+    busy(false);
+    var err = handleErr((e && e.message) || e);
+    if (err) throw err;
+    return new Promise(function () {});
+  });
+}
+function authed(fn) { var a = Array.prototype.slice.call(arguments, 1); return api.apply(null, [fn, S.token].concat(a)); }
+
+// ---------- เข้าระบบ ----------
+function saveToken(t) { S.token = t; try { t ? sessionStorage.setItem('cashTok', t) : sessionStorage.removeItem('cashTok'); } catch (e) { } }
+function signOut(msg) { if (S.token) api('logout', S.token).catch(function () { }); saveToken(null); S.boot = null; show('vLogin'); $('lgErr').textContent = msg || ''; }
+$('fLogin').addEventListener('submit', function (e) {
+  e.preventDefault(); $('lgErr').textContent = '';
+  api('login', $('lgEmail').value, $('lgPw').value).then(function (r) {
+    $('lgPw').value = ''; saveToken(r.token);
+    if (r.mustChange) { openPw(true); } else { start(); }
+  }).catch(function (err) { $('lgErr').textContent = err.message; });
+});
+function openPw(forced) {
+  $('pwNote').textContent = forced ? 'เข้าระบบครั้งแรกหรือรหัสผ่านถูกรีเซ็ต กรุณาตั้งรหัสผ่านใหม่' : '';
+  $('pwBack').classList.toggle('hidden', !!forced); $('pwErr').textContent = ''; show('vPw');
+}
+$('fPw').addEventListener('submit', function (e) {
+  e.preventDefault();
+  if ($('pwNew').value !== $('pwNew2').value) { $('pwErr').textContent = 'รหัสผ่านใหม่ไม่ตรงกัน'; return; }
+  authed('changePassword', $('pwOld').value, $('pwNew').value).then(function () {
+    ['pwOld', 'pwNew', 'pwNew2'].forEach(function (i) { $(i).value = ''; });
+    toast('เปลี่ยนรหัสผ่านเรียบร้อย'); start();
+  }).catch(function (err) { $('pwErr').textContent = err.message; });
+});
+$('pwBack').onclick = function () { show('vMain'); };
+$('btnPw').onclick = function () { openPw(false); };
+$('btnLogout').onclick = function () { signOut(''); };
+
+// ---------- เริ่มต้น ----------
+var TABS = [
+  { id: 'tDaily', label: 'บันทึกประจำวัน', ok: function (p) { return p.record; } },
+  { id: 'tOverview', label: 'ภาพรวมทุกจุดบริการ', ok: function (p) { return p.overview; } },
+  { id: 'tReport', label: 'รายงาน / พิมพ์ PDF', ok: function () { return true; } },
+  { id: 'tAudit', label: 'ตรวจสอบย้อนกลับ', ok: function (p) { return p.audit; } },
+  { id: 'tUsers', label: 'ผู้ใช้งาน', ok: function (p) { return p.admin; } },
+  { id: 'tAccounts', label: 'ผังบัญชี', ok: function (p) { return p.admin; } }
+];
+function start() {
+  authed('getBootstrap').then(function (b) {
+    S.boot = b; show('vMain');
+    $('hdOrg').textContent = (b.orgName ? b.orgName + ' · ' : '') + 'จุดบริการ: ' + b.user.unitName;
+    $('hdUser').innerHTML = esc(b.user.name || b.user.email) + ' <span class="chip b">' + esc(b.user.role) + '</span>';
+    var unitOpts = b.units.map(function (u) { return '<option value="' + esc(u.code) + '">' + esc(u.name) + '</option>'; }).join('');
+    var all = b.user.unit === 'ALL';
+    $('dUnit').innerHTML = unitOpts; $('dUnit').value = all ? b.units[0].code : b.user.unit;
+    $('dUnit').disabled = !all;
+    $('rUnit').innerHTML = all ? unitOpts + '<option value="ALL">ทุกจุดบริการ</option>' : '<option value="' + esc(b.user.unit) + '">' + esc(b.user.unitName) + '</option>';
+    $('aUnit').innerHTML = all ? '<option value="">ทุกจุดบริการ</option>' + unitOpts : '<option value="' + esc(b.user.unit) + '">' + esc(b.user.unitName) + '</option>';
+    $('uUnit').innerHTML = unitOpts + '<option value="ALL">ทุกจุดบริการ</option>';
+    $('oPayUnit').innerHTML = '<option value="">ทุกจุดบริการ</option>' + unitOpts;
+    ['dDate', 'rFrom', 'rTo', 'oDate', 'oPayFrom', 'oPayTo'].forEach(function (i) { $(i).value = b.today; $(i).max = b.today; });
+    var tabs = TABS.filter(function (t) { return t.ok(b.perms); });
+    $('tabs').innerHTML = tabs.map(function (t) { return '<button type="button" data-tab="' + t.id + '">' + esc(t.label) + '</button>'; }).join('');
+    $('tabs').querySelectorAll('button').forEach(function (btn) { btn.onclick = function () { openTab(btn.getAttribute('data-tab')); }; });
+    setMode('รับ'); buildCountTable();
+    openTab(tabs[0].id);
+  }).catch(function (err) { signOut(err.message); });
+}
+function openTab(id) {
+  document.querySelectorAll('.tab').forEach(function (s) { s.classList.toggle('hidden', s.id !== id); });
+  $('tabs').querySelectorAll('button').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-tab') === id); });
+  if (id === 'tDaily') loadDaily();
+  if (id === 'tOverview') loadOverview();
+  if (id === 'tUsers') loadUsers();
+  if (id === 'tAccounts') loadAccounts();
+}
+
+// ---------- บันทึกประจำวัน ----------
+function renderAccSelect() {
+  var isIn = S.mode === 'รับ';
+  var list = S.boot ? (isIn ? S.boot.accounts.in : S.boot.accounts.out) : [];
+  var q = ($('fAccSearch').value || '').trim().toLowerCase();
+  var cur = $('fAcc').value;
+  var filtered = q ? list.filter(function (a) {
+    return (a.code + ' ' + a.name).toLowerCase().indexOf(q) >= 0;
+  }) : list;
+  var firstOpt = filtered.length ? '— เลือกชื่อบัญชี (' + filtered.length + ') —' : '— ไม่พบบัญชีที่ค้นหา —';
+  $('fAcc').innerHTML = '<option value="">' + firstOpt + '</option>' + filtered.map(function (a) {
+    return '<option value="' + esc(a.code) + '">' + esc(a.code + ' ' + a.name) + '</option>';
+  }).join('');
+  if (cur && filtered.some(function (a) { return a.code === cur; })) {
+    $('fAcc').value = cur;
+  } else if (q && filtered.length === 1) {
+    $('fAcc').value = filtered[0].code;
+  }
+  fileHint();
+}
+$('fAccSearch').addEventListener('input', renderAccSelect);
+
+function setMode(m) {
+  S.mode = m; var isIn = m === 'รับ';
+  $('segIn').className = isIn ? 'on-in' : ''; $('segOut').className = isIn ? '' : 'on-out';
+  $('fSave').textContent = S.editDoc ? 'บันทึกการแก้ไข' : (isIn ? 'บันทึกรับเงิน' : 'บันทึกจ่ายเงิน');
+  $('fSave').className = 'btn ' + (isIn ? 'in' : 'out');
+  $('fPartyLbl').textContent = isIn ? 'รับเงินจาก' : 'จ่ายเงินให้';
+  $('fAccLbl').textContent = 'ชื่อบัญชี (หมวด' + m + ')';
+  $('fAccSearch').value = '';
+  $('fErr').textContent = '';
+  $('fFileBox').classList.toggle('hidden', isIn || !!S.editDoc); $('fFile').value = '';
+  renderAccSelect();
+}
+function startEditTxn(r) {
+  S.editDoc = r.doc;
+  setMode(r.type);
+  $('fAcc').value = r.accCode;
+  $('fDesc').value = r.desc;
+  $('fParty').value = r.party || '';
+  $('fAmt').value = r.amount;
+  $('fRef').value = r.ref || '';
+  $('fEditReason').value = '';
+  $('fEditReason').required = true;
+  $('fEditReasonBox').classList.remove('hidden');
+  $('fCancelEdit').classList.remove('hidden');
+  $('fHint').textContent = 'กำลังแก้ไข ' + r.doc;
+  $('formCard').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+function resetTxnForm() {
+  S.editDoc = null;
+  ['fDesc', 'fParty', 'fAmt', 'fRef', 'fFile', 'fEditReason', 'fAccSearch'].forEach(function (i) { $(i).value = ''; });
+  $('fAcc').value = '';
+  $('fEditReason').required = false;
+  $('fEditReasonBox').classList.add('hidden');
+  $('fCancelEdit').classList.add('hidden');
+  $('fHint').textContent = (S.day && S.day.locked) ? 'วันที่นี้ปิดยอดแล้ว' : '';
+  setMode(S.mode);
+}
+function startOffsetTxn(r) {
+  resetTxnForm();
+  setMode(r.type);
+  $('fAcc').value = r.accCode;
+  if ($('fAcc').value !== r.accCode) {
+    $('fErr').textContent = 'บัญชี ' + r.accCode + ' ' + r.accName + ' ถูกปิดใช้งาน กรุณาเลือกชื่อบัญชีใหม่';
+  }
+  fileHint();
+  $('fDesc').value = ('หักล้าง ' + r.doc + (r.desc ? ' · ' + r.desc : '')).slice(0, 200);
+  $('fParty').value = r.party || '';
+  $('fAmt').value = -Math.abs(r.amount);
+  $('fRef').value = r.doc;
+  $('fHint').textContent = 'กำลังหักล้าง ' + r.doc;
+  $('formCard').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+$('fCancelEdit').onclick = resetTxnForm;
+function fileHint() {
+  var exp = S.mode === 'จ่าย' && String($('fAcc').value).charAt(0) === '5';
+  $('fFileHint').innerHTML = exp ? '<b style="color:#8F3F10">หมวดค่าใช้จ่าย แนะนำให้แนบใบเสร็จ/ใบเบิก</b> · PDF หรือรูปภาพ ไม่เกิน 5 MB' : 'PDF หรือรูปภาพ ไม่เกิน 5 MB · รูปถ่ายจะถูกย่อขนาดให้อัตโนมัติ';
+}
+$('fAcc').addEventListener('change', fileHint);
+// อ่านไฟล์เป็น base64 · รูปภาพย่อด้านยาวไม่เกิน 1600px เป็น JPEG เพื่อให้ส่งเร็ว
+function readAttach(file) {
+  return new Promise(function (resolve, reject) {
+    if (!file) return resolve(null);
+    var okType = /^(application\/pdf|image\/(jpeg|png|webp))$/.test(file.type);
+    if (!okType) return reject(new Error('แนบได้เฉพาะไฟล์ PDF หรือรูปภาพ JPG, PNG, WEBP'));
+    if (file.type === 'application/pdf') {
+      if (file.size > 5 * 1024 * 1024) return reject(new Error('ไฟล์ PDF ใหญ่เกิน 5 MB'));
+      var fr = new FileReader();
+      fr.onload = function () { resolve({ name: file.name, mime: file.type, data: String(fr.result).split(',')[1] }); };
+      fr.onerror = function () { reject(new Error('อ่านไฟล์ไม่สำเร็จ')); };
+      return fr.readAsDataURL(file);
+    }
+    var url = URL.createObjectURL(file), img = new Image();
+    img.onload = function () {
+      var k = Math.min(1, 1600 / Math.max(img.naturalWidth, img.naturalHeight));
+      var c = document.createElement('canvas'); c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
+      var g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url);
+      var data = c.toDataURL('image/jpeg', 0.85).split(',')[1];
+      if (data.length * 0.75 > 5 * 1024 * 1024) return reject(new Error('รูปภาพใหญ่เกิน 5 MB'));
+      resolve({ name: file.name, mime: 'image/jpeg', data: data });
+    };
+    img.onerror = function () { URL.revokeObjectURL(url); reject(new Error('เปิดรูปนี้ไม่ได้ กรุณาใช้ไฟล์ JPG, PNG หรือ PDF')); };
+    img.src = url;
+  });
+}
+function b64ToBlob(b64, mime) {
+  var bin = atob(b64), a = new Uint8Array(bin.length);
+  for (var i = 0; i < bin.length; i++) a[i] = bin.charCodeAt(i);
+  return new Blob([a], { type: mime });
+}
+function viewFile(doc) {
+  authed('getAttachment', doc).then(function (f) {
+    if (S.fileUrl) URL.revokeObjectURL(S.fileUrl);
+    var url = S.fileUrl = URL.createObjectURL(b64ToBlob(f.data, f.mime));
+    $('fmTitle').textContent = 'เอกสารแนบ ' + doc;
+    $('fmOpen').href = url; $('fmOpen').setAttribute('download', f.name);
+    $('fmView').innerHTML = f.mime === 'application/pdf' ? '<iframe title="เอกสารแนบ"></iframe>' : '<img alt="เอกสารแนบ ' + esc(doc) + '">';
+    $('fmView').firstChild.src = url;
+    $('fileModal').classList.remove('hidden');
+  }).catch(function (e) { toast(e.message); });
+}
+$('fmClose').onclick = function () { $('fileModal').classList.add('hidden'); $('fmView').innerHTML = ''; };
+function bindFileButtons(root) {
+  root.querySelectorAll('[data-view]').forEach(function (b) { b.onclick = function (e) { e.preventDefault(); viewFile(b.getAttribute('data-view')); }; });
+  root.querySelectorAll('[data-attach]').forEach(function (b) { b.onclick = function () { S.attachDoc = b.getAttribute('data-attach'); $('attachPick').value = ''; $('attachPick').click(); }; });
+}
+$('attachPick').onchange = function () {
+  var file = $('attachPick').files[0]; if (!file || !S.attachDoc) return;
+  readAttach(file).then(function (f) { return authed('attachFile', S.attachDoc, f, $('dUnit').value); })
+    .then(function (d) { renderDaily(d); toast('แนบไฟล์เรียบร้อย'); }).catch(function (e) { toast(e.message); });
+};
+$('segIn').onclick = function () { setMode('รับ'); };
+$('segOut').onclick = function () { setMode('จ่าย'); };
+$('dDate').onchange = loadDaily; $('dUnit').onchange = loadDaily;
+function loadDaily() {
+  if (S.editDoc) resetTxnForm();
+  return authed('getDaily', $('dDate').value, $('dUnit').value).then(renderDaily).catch(function (e) { toast(e.message); });
+}
+
+$('fTxn').addEventListener('submit', function (e) {
+  e.preventDefault(); $('fErr').textContent = '';
+  if (S.editDoc) {
+    var reason = $('fEditReason').value.trim();
+    if (reason.length < 5) { $('fErr').textContent = 'กรุณาระบุเหตุผลที่แก้ไขอย่างน้อย 5 ตัวอักษร'; return; }
+    authed('editTxn', { doc: S.editDoc, type: S.mode, accountCode: $('fAcc').value, description: $('fDesc').value,
+      party: $('fParty').value, amount: $('fAmt').value, refDoc: $('fRef').value, reason: reason, unit: $('dUnit').value })
+      .then(function (d) {
+        resetTxnForm();
+        renderDaily(d); toast('แก้ไขรายการเรียบร้อย');
+      }).catch(function (err) { $('fErr').textContent = err.message; });
+    return;
+  }
+  readAttach(S.mode === 'จ่าย' ? $('fFile').files[0] : null).then(function (file) {
+    return authed('recordTxn', { date: $('dDate').value, type: S.mode, accountCode: $('fAcc').value, description: $('fDesc').value,
+      party: $('fParty').value, amount: $('fAmt').value, refDoc: $('fRef').value, unit: $('dUnit').value, file: file });
+  }).then(function (d) {
+    resetTxnForm();
+    renderDaily(d); toast('บันทึกเรียบร้อย');
+  }).catch(function (err) { $('fErr').textContent = err.message; });
+});
+
+function renderDaily(d) {
+  S.day = d; var p = S.boot.perms, own = S.boot.user.unit === d.unit || !!p.pickUnit, canAct = own && !d.locked;
+  $('dUnitName').textContent = d.unitName + ' · ' + thDate(d.date);
+  $('dLock').innerHTML = d.locked ? '<span class="chip b">ปิดยอดแล้ว โดย ' + esc(d.closedBy) + ' ' + esc(thDateTime(d.closedAt)) + ' · ล็อก</span>' : '';
+  $('formCard').classList.toggle('hidden', !(p.record && own));
+  $('fSave').disabled = !canAct; $('fHint').textContent = S.editDoc ? 'กำลังแก้ไข ' + S.editDoc : (d.locked ? 'วันที่นี้ปิดยอดแล้ว' : '');
+  $('dKpis').innerHTML = '<div class="kpi">ยอดยกมา<b>' + money(d.opening) + '</b></div><div class="kpi in">รับรวม<b>' + money(d.totalIn) + '</b></div>' +
+    '<div class="kpi out">จ่ายรวม<b>' + money(d.totalOut) + '</b></div><div class="kpi bal">คงเหลือ<b>' + money(d.closing) + '</b></div>';
+  var nIn = 0, nOut = 0;
+  var body = d.rows.map(function (r, idx) {
+    var cx = r.status === 'ยกเลิก', isIn = r.type === 'รับ';
+    if (!cx) { if (isIn) nIn++; else nOut++; }
+    var st = r.status === 'ปกติ' ? '' : '<span class="chip ' + (cx ? 'r' : 'y') + '">' + esc(r.status) + '</span>';
+    var act = '';
+    if (canAct && !cx) {
+      act = '<button class="btn sec sm" data-edit="' + idx + '">แก้ไข</button>';
+      if (r.amount > 0) act += ' <button class="btn danger sm" data-offset="' + idx + '">หักล้าง</button>';
+    }
+    if (!isIn) {
+      if (r.hasFile) act = '<button class="btn sec sm" data-view="' + esc(r.doc) + '">📎 ดูไฟล์</button> ' + act;
+      else if (own && p.record && !cx) act = '<button class="btn sec sm" data-attach="' + esc(r.doc) + '">แนบไฟล์</button> ' + act;
+      else if (r.expense && !cx) act = '<span class="chip y">ไม่มีไฟล์แนบ</span> ' + act;
+    }
+    return '<tr class="' + (cx ? 'cx' : '') + '"><td>' + esc(r.time) + '</td><td class="keep"><span class="chip ' + (isIn ? 'g' : 'o') + '">' + esc(r.doc) + '</span> ' + st + '</td>' +
+      '<td>' + esc(r.accCode + ' ' + r.accName) + '</td><td>' + esc(r.desc) + (r.party ? '<div class="muted">' + esc(r.party) + '</div>' : '') +
+      (r.ref ? '<div class="muted">อ้างอิง: ' + esc(r.ref) + '</div>' : '') +
+      (r.cancelReason ? '<div class="muted keep">เหตุผล: ' + esc(r.cancelReason) + '</div>' : '') + '</td>' +
+      '<td class="num" style="color:#05432F">' + (isIn ? money(r.amount) : '') + '</td><td class="num" style="color:#6A2C07">' + (isIn ? '' : money(r.amount)) + '</td>' +
+      '<td class="num">' + (r.balance == null ? '' : money(r.balance)) + '</td><td class="keep">' + act + '</td></tr>';
+  }).join('');
+  $('dTable').innerHTML = '<thead><tr><th>เวลา</th><th>เลขที่</th><th>ชื่อบัญชี</th><th>รายละเอียด</th><th class="num">รับ</th><th class="num">จ่าย</th><th class="num">คงเหลือ</th><th></th></tr></thead>' +
+    '<tbody><tr><td>—</td><td>—</td><td><b>ยอดยกมา</b></td><td></td><td></td><td></td><td class="num"><b>' + money(d.opening) + '</b></td><td></td></tr>' + body + '</tbody>' +
+    '<tfoot><tr><td></td><td></td><td>รวมทั้งวัน</td><td>รับ ' + nIn + ' · จ่าย ' + nOut + ' รายการ</td><td class="num">' + money(d.totalIn) + '</td><td class="num">' + money(d.totalOut) + '</td><td class="num">' + money(d.closing) + '</td><td></td></tr></tfoot>';
+  bindFileButtons($('dTable'));
+  $('dTable').querySelectorAll('[data-edit]').forEach(function (b) {
+    b.onclick = function () { startEditTxn(d.rows[Number(b.getAttribute('data-edit'))]); };
+  });
+  $('dTable').querySelectorAll('[data-offset]').forEach(function (b) {
+    b.onclick = function () { startOffsetTxn(d.rows[Number(b.getAttribute('data-offset'))]); };
+  });
+  $('dPending').innerHTML = '';
+  // ตรวจนับ
+  $('countCard').classList.toggle('hidden', !(p.count && own));
+  var c = d.count;
+  S.boot.denoms.forEach(function (v) { var el = $('cnt_' + String(v).replace('.', '_')); if (el) { el.value = c ? c.counts[v] : 0; el.disabled = !canAct; } });
+  renderReconRows(c && c.items ? c.items : [], canAct);
+  var hasLegacyNote = !!(c && c.note && (!c.items || !c.items.length));
+  $('cLegacyNote').textContent = hasLegacyNote ? 'หมายเหตุเดิม: ' + c.note : '';
+  $('cLegacyNote').classList.toggle('hidden', !hasLegacyNote);
+  $('cAddRecon').disabled = !canAct;
+  $('cInfo').textContent = c ? 'บันทึกล่าสุด ' + thDateTime(c.at) + ' โดย ' + c.countedBy + (c.verifiedBy ? ' · ตรวจสอบแล้วโดย ' + c.verifiedBy : (d.locked ? ' · รอหัวหน้าจุดบริการตรวจสอบ' : '')) : 'ยังไม่ได้บันทึกผลตรวจนับ';
+  $('cSave').disabled = !canAct; $('cClose').classList.toggle('hidden', !p.close); $('cClose').disabled = !canAct || !c;
+  var canVerify = !!(p.verify && own && d.locked && c && !c.verifiedBy);
+  $('cVerify').classList.toggle('hidden', !canVerify);
+  $('cVerify').disabled = !canVerify;
+  calcCount();
+}
+function addReconRow(desc, amount, disabled) {
+  var tr = document.createElement('tr');
+  tr.innerHTML = '<td><input class="recon-in" type="text" maxlength="200" placeholder="เช่น เงินทอนมินิมาร์ท, บัตรสวัสดิการ"></td>' +
+    '<td class="num"><input class="recon-amt" type="number" step="0.01" placeholder="0.00"></td>' +
+    '<td style="text-align:center"><button class="btn danger sm" type="button">ลบ</button></td>';
+  var inputs = tr.querySelectorAll('input');
+  inputs[0].value = desc || '';
+  inputs[1].value = (amount !== undefined && amount !== null && amount !== '') ? amount : '';
+  inputs[0].disabled = !!disabled;
+  inputs[1].disabled = !!disabled;
+  inputs[1].oninput = calcCount;
+  var delBtn = tr.querySelector('button');
+  delBtn.disabled = !!disabled;
+  delBtn.onclick = function () { tr.remove(); ensureReconPlaceholder(disabled); calcCount(); };
+  $('cReconBody').appendChild(tr);
+}
+function ensureReconPlaceholder(disabled) {
+  if (!$('cReconBody').children.length) addReconRow('', '', disabled);
+}
+function renderReconRows(items, canAct) {
+  $('cReconBody').innerHTML = '';
+  if (items && items.length) {
+    items.forEach(function (it) { addReconRow(it.desc, it.amount, !canAct); });
+  } else {
+    addReconRow('', '', !canAct);
+  }
+}
+function readReconItems() {
+  var out = [];
+  $('cReconBody').querySelectorAll('tr').forEach(function (tr) {
+    var inputs = tr.querySelectorAll('input');
+    var desc = inputs[0].value.trim();
+    var amt = Math.round((Number(inputs[1].value) || 0) * 100) / 100;
+    if (desc || amt !== 0) out.push({ desc: desc, amount: amt });
+  });
+  return out;
+}
+$('cAddRecon').onclick = function () { addReconRow('', '', false); };
+function buildCountTable() {
+  var rows = S.boot.denoms.map(function (v) {
+    var id = 'cnt_' + String(v).replace('.', '_'), label = v >= 1 ? Number(v).toLocaleString('th-TH') : (v === 0.5 ? '50 สตางค์' : '25 สตางค์');
+    return '<tr><td class="muted">' + (v >= 20 ? 'ธนบัตร' : 'เหรียญ') + '</td><td><b>' + label + '</b></td><td class="num"><input class="cnt" type="number" min="0" step="1" id="' + id + '" aria-label="จำนวน ' + label + '" value="0"></td><td class="num" id="' + id + '_s">0.00</td></tr>';
+  }).join('');
+  $('cTable').innerHTML = '<thead><tr><th>ประเภท</th><th>ชนิดราคา (บาท)</th><th class="num">จำนวน (ฉบับ/เหรียญ)</th><th class="num">จำนวนเงิน (บาท)</th></tr></thead><tbody>' + rows +
+    '</tbody><tfoot><tr><td></td><td>รวมเงินสดที่นับได้</td><td class="num" id="cPieces">0</td><td class="num" id="cTotal2">0.00</td></tr></tfoot>';
+  $('cTable').querySelectorAll('input').forEach(function (i) { i.oninput = calcCount; });
+}
+function readCounts() { var o = {}; S.boot.denoms.forEach(function (v) { o[v] = Number($('cnt_' + String(v).replace('.', '_')).value) || 0; }); return o; }
+function styleDiffBox(boxId, lblId, valId, prefix, diff) {
+  $(valId).textContent = money(diff);
+  $(lblId).textContent = prefix + ' · ' + (diff === 0 ? 'ตรงกัน' : diff > 0 ? 'เงินเกิน' : 'เงินขาด');
+  $(boxId).style.background = diff === 0 ? '#CFEBDD' : diff > 0 ? '#FBE7AA' : '#F8D0CA';
+  $(boxId).style.color = diff === 0 ? '#05432F' : diff > 0 ? '#5A3C00' : '#8C1A11';
+}
+function calcCount() {
+  if (!S.boot) return;
+  var c = readCounts(), tot = 0, pcs = 0;
+  S.boot.denoms.forEach(function (v) { var s = Math.round(v * c[v] * 100) / 100; tot += s; pcs += c[v]; $('cnt_' + String(v).replace('.', '_') + '_s').textContent = money(s); });
+  tot = Math.round(tot * 100) / 100;
+  var book = S.day ? S.day.closing : 0, diff = Math.round((tot - book) * 100) / 100;
+  var items = readReconItems();
+  var reconTot = Math.round(items.reduce(function (s, it) { return s + it.amount; }, 0) * 100) / 100;
+  var adjTot = Math.round((tot + reconTot) * 100) / 100;
+  var netDiff = Math.round((adjTot - book) * 100) / 100;
+  $('cTotal').textContent = money(tot); $('cTotal2').textContent = money(tot); $('cPieces').textContent = pcs; $('cBook').textContent = money(book);
+  $('cReconTotal').textContent = money(reconTot);
+  $('cAdjTotal').textContent = money(adjTot);
+  styleDiffBox('cDiffBox', 'cDiffLbl', 'cDiff', 'ผลต่างเงินสด', diff);
+  styleDiffBox('cNetDiffBox', 'cNetDiffLbl', 'cNetDiff', 'ผลต่างสุทธิ', netDiff);
+}
+$('cSave').onclick = function () {
+  $('cErr').textContent = '';
+  authed('saveCashCount', $('dDate').value, readCounts(), readReconItems(), $('dUnit').value).then(function (d) { renderDaily(d); toast('บันทึกผลตรวจนับเรียบร้อย'); }).catch(function (e) { $('cErr').textContent = e.message; });
+};
+$('cClose').onclick = function () {
+  $('cErr').textContent = '';
+  if (!confirm('ยืนยันปิดยอดวันที่ ' + thDate($('dDate').value) + '? หลังปิดยอดจะบันทึกหรือแก้ไขรายการของวันนี้ไม่ได้อีก')) return;
+  authed('closeDay', $('dDate').value, '', $('dUnit').value).then(function (d) { renderDaily(d); toast('ปิดยอดประจำวันเรียบร้อย'); }).catch(function (e) { $('cErr').textContent = e.message; });
+};
+$('cVerify').onclick = function () {
+  $('cErr').textContent = '';
+  if (!confirm('ยืนยันการตรวจสอบผลตรวจนับเงินสดวันที่ ' + thDate($('dDate').value) + '?')) return;
+  authed('verifyCount', $('dDate').value, $('dUnit').value).then(function (d) { renderDaily(d); toast('บันทึกยืนยันการตรวจสอบเรียบร้อย'); }).catch(function (e) { $('cErr').textContent = e.message; });
+};
+
+// ---------- รายงาน ----------
+$('rLoad').onclick = function () {
+  authed('getReport', $('rType').value, $('rFrom').value, $('rTo').value, $('rUnit').value).then(function (r) { S.report = r; renderReport(r); $('rPrint').disabled = false; })
+    .catch(function (e) { toast(e.message); });
+};
+$('rPrint').onclick = function () { window.print(); };
+var TITLES = { daily: 'รายงานรับ-จ่ายเงินสดประจำวัน', count: 'รายงานตรวจนับเงินสดประจำวัน', acc: 'สรุปรับ-จ่ายตามชื่อบัญชี' };
+function sign() { return '<div class="sign"><div><div>ผู้จัดทำ (เจ้าหน้าที่การเงิน)</div><div style="border:none">วันที่ ....../....../......</div></div><div><div>ผู้ตรวจสอบ (หัวหน้าจุดบริการ)</div><div style="border:none">วันที่ ....../....../......</div></div><div><div>ผู้อนุมัติ</div><div style="border:none">วันที่ ....../....../......</div></div></div>'; }
+function rHead(r, unitName, date) {
+  var period = date ? 'ประจำวันที่ ' + thLong(date) : (r.from === r.to ? 'ประจำวันที่ ' + thLong(r.from) : 'ตั้งแต่ ' + thLong(r.from) + ' ถึง ' + thLong(r.to));
+  return '<div style="display:flex;justify-content:space-between;gap:16px;border-bottom:2px solid #0B1220;padding-bottom:10px"><div><div>' + esc(r.orgName) + ' · จุดบริการ ' + esc(unitName) + '</div>' +
+    '<div style="font-size:19px;font-weight:700">' + TITLES[r.type] + '</div><div>' + period + '</div></div>' +
+    '<div class="muted" style="text-align:right;line-height:1.6">พิมพ์เมื่อ ' + esc(thDateTime(r.printedAt)) + '<br>ผู้พิมพ์ ' + esc(r.printedBy) + '</div></div>';
+}
+function countDetail(c, book) {
+  if (!c) return '<div class="muted">ยังไม่มีผลตรวจนับเงินสด</div>';
+  var notes = [1000, 500, 100, 50, 20], coins = [10, 5, 2, 1, 0.5, 0.25];
+  function tb(title, list, unit) {
+    var n = 0, s = 0;
+    var rows = list.map(function (v) { var q = c.counts[v] || 0; n += q; s += q * v; return '<tr><td>' + (v >= 1 ? Number(v).toLocaleString('th-TH') : (v === 0.5 ? '50 สตางค์' : '25 สตางค์')) + '</td><td class="num">' + q + ' ' + unit + '</td><td class="num">' + money(q * v) + '</td></tr>'; }).join('');
+    return '<table class="t"><thead><tr><th>' + title + '</th><th class="num">จำนวน</th><th class="num">จำนวนเงิน</th></tr></thead><tbody>' + rows + '</tbody><tfoot><tr><td>รวม' + (unit === 'ฉบับ' ? 'ธนบัตร' : 'เหรียญ') + '</td><td class="num">' + n + ' ' + unit + '</td><td class="num">' + money(s) + '</td></tr></tfoot></table>';
+  }
+  var items = c.items || [];
+  var hasItems = items.length > 0;
+  var reconHtml = '';
+  var summaryHtml = '';
+  if (hasItems) {
+    var reconTotal = c.reconTotal != null ? c.reconTotal : Math.round(items.reduce(function (s, it) { return s + (Number(it.amount) || 0); }, 0) * 100) / 100;
+    var adjTotal = c.adjustedTotal != null ? c.adjustedTotal : Math.round((c.total + reconTotal) * 100) / 100;
+    var netDiff = Math.round((adjTotal - book) * 100) / 100;
+    var netDiffTxt = netDiff === 0 ? 'ตรงกัน' : netDiff > 0 ? 'เงินเกิน' : 'เงินขาด';
+    var itemRows = items.map(function (it, idx) {
+      return '<tr><td style="width:48px">' + (idx + 1) + '</td><td>' + esc(it.desc) + '</td><td class="num">' + money(it.amount) + '</td></tr>';
+    }).join('');
+    reconHtml = '<div style="font-weight:700">รายการชี้แจงเพื่อกระทบยอด</div>' +
+      '<table class="t"><thead><tr><th style="width:48px">ลำดับ</th><th>รายละเอียด</th><th class="num">จำนวนเงิน (บาท)</th></tr></thead><tbody>' + itemRows + '</tbody>' +
+      '<tfoot><tr><td></td><td>รวมรายการชี้แจง</td><td class="num">' + money(reconTotal) + '</td></tr></tfoot></table>';
+    summaryHtml = '<div style="display:grid;grid-template-columns:repeat(5,1fr);border:1px solid #6F7C8E">' +
+      '<div style="padding:8px 10px;border-right:1px solid #A3AFBF">เงินสดตรวจนับได้<b style="display:block;font-size:14px">' + money(c.total) + '</b></div>' +
+      '<div style="padding:8px 10px;border-right:1px solid #A3AFBF">รวมรายการชี้แจง<b style="display:block;font-size:14px">' + money(reconTotal) + '</b></div>' +
+      '<div style="padding:8px 10px;border-right:1px solid #A3AFBF">รวมเงินสด + ชี้แจง<b style="display:block;font-size:14px">' + money(adjTotal) + '</b></div>' +
+      '<div style="padding:8px 10px;border-right:1px solid #A3AFBF">ยอดคงเหลือตามบัญชี<b style="display:block;font-size:14px">' + money(book) + '</b></div>' +
+      '<div style="padding:8px 10px">ผลต่างสุทธิ<b style="display:block;font-size:14px">' + money(netDiff) + ' (' + netDiffTxt + ')</b></div></div>' +
+      '<div>ผู้ตรวจนับ ' + esc(c.countedBy) + (c.verifiedBy ? ' · ผู้ตรวจสอบ ' + esc(c.verifiedBy) : '') + '</div>';
+  } else {
+    var diffTxt = c.diff === 0 ? 'ตรงกัน' : c.diff > 0 ? 'เงินเกิน' : 'เงินขาด';
+    summaryHtml = '<div style="display:grid;grid-template-columns:repeat(3,1fr);border:1px solid #6F7C8E"><div style="padding:8px 10px;border-right:1px solid #A3AFBF">เงินสดตรวจนับได้<b style="display:block;font-size:15px">' + money(c.total) + '</b></div>' +
+      '<div style="padding:8px 10px;border-right:1px solid #A3AFBF">ยอดคงเหลือตามบัญชี<b style="display:block;font-size:15px">' + money(book) + '</b></div><div style="padding:8px 10px">ผลต่าง<b style="display:block;font-size:15px">' + money(c.diff) + ' (' + diffTxt + ')</b></div></div>' +
+      '<div>หมายเหตุ: ' + esc(c.note || '—') + ' · ผู้ตรวจนับ ' + esc(c.countedBy) + (c.verifiedBy ? ' · ผู้ตรวจสอบ ' + esc(c.verifiedBy) : '') + '</div>';
+  }
+  return '<div style="font-weight:700">รายละเอียดเงินสดตรวจนับได้</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start">' + tb('ธนบัตร (บาท)', notes, 'ฉบับ') + tb('เหรียญ (บาท)', coins, 'เหรียญ') + '</div>' +
+    reconHtml + summaryHtml;
+}
+function renderReport(r) {
+  var pages = [];
+  if (r.type === 'acc') {
+    var ti = 0, to = 0, tn = 0;
+    var rows = r.accounts.map(function (a) { ti += a.in; to += a.out; tn += a.n; return '<tr><td>' + esc(a.code) + '</td><td>' + esc(a.name) + '</td><td class="num">' + a.n + '</td><td class="num">' + (a.in ? money(a.in) : '') + '</td><td class="num">' + (a.out ? money(a.out) : '') + '</td></tr>'; }).join('');
+    pages.push(rHead(r, r.unitLabel) + '<table class="t"><thead><tr><th>รหัสบัญชี</th><th>ชื่อบัญชี</th><th class="num">จำนวนรายการ</th><th class="num">รับ</th><th class="num">จ่าย</th></tr></thead><tbody>' + (rows || '<tr><td colspan="5" class="muted">ไม่มีรายการ</td></tr>') +
+      '</tbody><tfoot><tr><td></td><td>รวม</td><td class="num">' + tn + '</td><td class="num">' + money(ti) + '</td><td class="num">' + money(to) + '</td></tr></tfoot></table>' + sign());
+  } else {
+    r.units.forEach(function (u) {
+      if (!u.days.length) { pages.push(rHead(r, u.name) + '<div class="muted">ไม่มีข้อมูลในช่วงวันที่นี้</div>' + sign()); return; }
+      u.days.forEach(function (d) {
+        var html = rHead(r, u.name, d.date);
+        if (r.type === 'daily') {
+          var rows = d.rows.filter(function (x) { return x.status !== 'ยกเลิก'; }).map(function (x) {
+            return '<tr><td>' + esc(x.time) + '</td><td>' + esc(x.doc) + '</td><td>' + esc(x.accCode + ' ' + x.accName) + '</td><td>' + esc(x.desc) + '</td><td class="num">' + (x.type === 'รับ' ? money(x.amount) : '') + '</td><td class="num">' + (x.type === 'จ่าย' ? money(x.amount) : '') + '</td><td class="num">' + money(x.balance) + '</td></tr>';
+          }).join('');
+          var cx = d.rows.filter(function (x) { return x.status === 'ยกเลิก'; });
+          html += '<table class="t"><thead><tr><th>เวลา</th><th>เลขที่</th><th>ชื่อบัญชี</th><th>รายละเอียด</th><th class="num">รับ</th><th class="num">จ่าย</th><th class="num">คงเหลือ</th></tr></thead><tbody>' +
+            '<tr><td>—</td><td>—</td><td><b>ยอดยกมา</b></td><td>จากวันก่อน</td><td></td><td></td><td class="num">' + money(d.opening) + '</td></tr>' + rows + '</tbody>' +
+            '<tfoot><tr><td></td><td></td><td>รวมทั้งวัน</td><td></td><td class="num">' + money(d.totalIn) + '</td><td class="num">' + money(d.totalOut) + '</td><td class="num">' + money(d.closing) + '</td></tr></tfoot></table>';
+          if (cx.length) html += '<div class="muted">รายการที่ยกเลิก: ' + cx.map(function (x) { return esc(x.doc + ' (' + money(x.amount) + ') ' + x.cancelReason); }).join(' · ') + '</div>';
+        }
+        html += countDetail(d.count, d.closing) + sign();
+        pages.push(html);
+      });
+    });
+  }
+  $('paper').innerHTML = pages.map(function (p, i) { return '<div class="' + (i ? 'pagebreak' : '') + '" style="display:flex;flex-direction:column;gap:14px;min-height:' + (pages.length > 1 ? '1000px' : 'auto') + '">' + p + '</div>'; }).join('<hr class="noprint" style="border:none;border-top:1px dashed #A3AFBF;margin:24px 0">');
+}
+
+// ---------- ภาพรวม ----------
+$('oLoad').onclick = loadOverview;
+function loadOverview() {
+  authed('getOverview', $('oDate').value).then(function (o) {
+    var s = { op: 0, i: 0, ou: 0, c: 0, cnt: 0, d: 0, closed: 0, nc: 0 };
+    var rows = o.units.map(function (u) {
+      s.op += u.opening; s.i += u.totalIn; s.ou += u.totalOut; s.c += u.closing; if (u.counted != null) { s.cnt += Number(u.counted) || 0; s.d += Number(u.diff) || 0; s.nc++; }
+      if (u.status === 'ปิดยอดแล้ว') s.closed++;
+      var cls = u.status === 'ปิดยอดแล้ว' ? (u.diff ? 'r' : 'g') : u.counted != null ? 'b' : 'y';
+      return '<tr><td><a href="#" data-unit="' + esc(u.code) + '">' + esc(u.name) + '</a></td><td class="num">' + money(u.opening) + '</td><td class="num" style="color:#05432F">' + money(u.totalIn) + '</td><td class="num" style="color:#6A2C07">' + money(u.totalOut) + '</td><td class="num"><b>' + money(u.closing) + '</b></td><td class="num">' + money(u.counted) + '</td><td class="num">' + money(u.diff) + '</td><td><span class="chip ' + cls + '">' + esc(u.status) + (u.pending ? ' · รออนุมัติ ' + u.pending : '') + '</span></td></tr>';
+    }).join('');
+    $('oKpis').innerHTML = '<div class="kpi">ยอดยกมา รวม<b>' + money(s.op) + '</b></div><div class="kpi in">รับรวม<b>' + money(s.i) + '</b></div><div class="kpi out">จ่ายรวม<b>' + money(s.ou) + '</b></div><div class="kpi bal">คงเหลือรวม<b>' + money(s.c) + '</b></div>';
+    $('oTable').innerHTML = '<thead><tr><th>จุดบริการ</th><th class="num">ยอดยกมา</th><th class="num">รับ</th><th class="num">จ่าย</th><th class="num">คงเหลือตามบัญชี</th><th class="num">เงินสดนับได้</th><th class="num">ผลต่าง</th><th>สถานะ</th></tr></thead><tbody>' + rows +
+      '</tbody><tfoot><tr><td>รวม ' + o.units.length + ' จุด</td><td class="num">' + money(s.op) + '</td><td class="num">' + money(s.i) + '</td><td class="num">' + money(s.ou) + '</td><td class="num">' + money(s.c) + '</td><td class="num">' + (s.nc ? money(s.cnt) : '—') + '</td><td class="num">' + (s.nc ? money(s.d) : '—') + '</td><td>ปิดยอดแล้ว ' + s.closed + '/' + o.units.length + '</td></tr></tfoot>';
+    $('oTable').querySelectorAll('[data-unit]').forEach(function (a) { a.onclick = function (e) { e.preventDefault(); openUnitDaily(a.getAttribute('data-unit'), o.date); }; });
+    $('oPayUnit').value = '';
+    $('oPayType').value = '';
+    $('oPayFrom').value = o.date;
+    $('oPayTo').value = o.date;
+    $('oPayQ').value = '';
+    S.oPays = o.pays || [];
+    S.oPaysTruncated = false;
+    S.oPaysTotal = S.oPays.length;
+    renderOverviewPays();
+    $('oLog').innerHTML = '<thead><tr><th>วันเวลา</th><th>จุดบริการ</th><th>ผู้ทำรายการ</th><th>การกระทำ</th><th>อ้างอิง</th><th>รายละเอียด</th></tr></thead><tbody>' +
+      o.logs.map(function (l) { return '<tr><td>' + esc(thDateTime(l.at)) + '</td><td>' + esc(l.unit) + '</td><td>' + esc(l.email) + '</td><td>' + esc(l.action) + '</td><td>' + esc(l.ref) + '</td><td>' + esc(l.newV) + '</td></tr>'; }).join('') + '</tbody>';
+  }).catch(function (e) { toast(e.message); });
+}
+function renderOverviewPays() {
+  var q = ($('oPayQ').value || '').trim().toLowerCase();
+  var pays = (S.oPays || []).filter(function (r) {
+    if (!q) return true;
+    return [r.doc, r.type, r.unit, r.account, r.desc, r.party, r.by, thDate(r.date)].join(' ').toLowerCase().indexOf(q) >= 0;
+  });
+  var live = pays.filter(function (r) { return r.status !== 'ยกเลิก'; });
+  var liveIn = live.filter(function (r) { return r.type === 'รับ'; });
+  var liveOut = live.filter(function (r) { return r.type !== 'รับ'; });
+  var sumIn = liveIn.reduce(function (s, r) { return s + (Number(r.amount) || 0); }, 0);
+  var sumOut = liveOut.reduce(function (s, r) { return s + (Number(r.amount) || 0); }, 0);
+  var noFile = liveOut.filter(function (r) { return r.expense && !r.hasFile; }).length;
+  $('oPaySum').textContent = 'รับ ' + liveIn.length + ' (' + money(sumIn) + ') · จ่าย ' + liveOut.length + ' (' + money(sumOut) + ') · แนบไฟล์แล้ว ' + live.filter(function (r) { return r.hasFile; }).length +
+    (noFile ? ' · ค่าใช้จ่ายไม่มีไฟล์ ' + noFile : '') +
+    (S.oPaysTruncated ? ' · แสดงล่าสุด 500 จาก ' + S.oPaysTotal + ' รายการ' : '');
+  $('oPays').innerHTML = '<thead><tr><th>วันที่ / เวลา</th><th>จุดบริการ</th><th>เลขที่</th><th>ชื่อบัญชี</th><th>รายละเอียด / รับจาก-จ่ายให้</th><th class="num">รับ</th><th class="num">จ่าย</th><th>ผู้บันทึก</th><th>เอกสารแนบ</th></tr></thead><tbody>' +
+    (pays.length ? pays.map(function (r) {
+      var cx = r.status === 'ยกเลิก', isIn = r.type === 'รับ';
+      var f = r.hasFile ? '<button class="btn sec sm" data-view="' + esc(r.doc) + '">📎 ดูไฟล์</button>' : (!isIn && r.expense && !cx ? '<span class="chip y">ไม่มีไฟล์แนบ</span>' : '<span class="muted">—</span>');
+      var dt = (r.date ? thDate(r.date) + ' ' : '') + (r.time || '');
+      return '<tr class="' + (cx ? 'cx' : '') + '"><td style="white-space:nowrap">' + esc(dt.trim()) + '</td><td>' + esc(r.unit) + '</td><td class="keep"><span class="chip ' + (isIn ? 'g' : 'o') + '">' + esc(r.doc) + '</span>' + (r.status !== 'ปกติ' ? ' <span class="chip ' + (cx ? 'r' : 'y') + '">' + esc(r.status) + '</span>' : '') + '</td><td>' + esc(r.account) + '</td><td>' + esc(r.desc) + (r.party ? '<div class="muted">' + esc(r.party) + '</div>' : '') + '</td><td class="num" style="color:#05432F">' + (isIn ? money(r.amount) : '') + '</td><td class="num" style="color:#6A2C07">' + (!isIn ? money(r.amount) : '') + '</td><td>' + esc(r.by) + '</td><td class="keep">' + f + '</td></tr>';
+    }).join('') : '<tr><td colspan="9" class="muted">ไม่พบรายการรับ-จ่ายเงินตามเงื่อนไขที่เลือก</td></tr>') + '</tbody>' +
+    (live.length ? '<tfoot><tr><td colspan="5">รวมรายการปกติ (รับ ' + liveIn.length + ' · จ่าย ' + liveOut.length + ' รายการ)</td><td class="num" style="color:#05432F">' + money(sumIn) + '</td><td class="num" style="color:#6A2C07">' + money(sumOut) + '</td><td colspan="2"></td></tr></tfoot>' : '');
+  bindFileButtons($('oPays'));
+}
+function loadOverviewPays() {
+  var from = $('oPayFrom').value, to = $('oPayTo').value;
+  if (from && to && from > to) { toast('วันที่เริ่มต้นต้องไม่มากกว่าวันที่สิ้นสุด'); return; }
+  authed('getOverviewPays', { unit: $('oPayUnit').value, type: $('oPayType').value, from: from, to: to }).then(function (res) {
+    S.oPays = res.pays || [];
+    S.oPaysTruncated = !!res.truncated;
+    S.oPaysTotal = res.total || S.oPays.length;
+    renderOverviewPays();
+  }).catch(function (e) { toast(e.message); });
+}
+$('fOverviewPays').addEventListener('submit', function (e) { e.preventDefault(); loadOverviewPays(); });
+$('oPayQ').addEventListener('input', renderOverviewPays);
+$('oPayReset').onclick = function () {
+  var d = $('oDate').value || (S.boot ? S.boot.today : '');
+  $('oPayUnit').value = '';
+  $('oPayType').value = '';
+  $('oPayFrom').value = d;
+  $('oPayTo').value = d;
+  $('oPayQ').value = '';
+  loadOverviewPays();
+};
+function openUnitDaily(unit, date) {
+  // ผู้บริหารดูรายละเอียดจุดบริการแบบอ่านอย่างเดียว ผ่านหน้าบันทึกประจำวัน
+  document.querySelectorAll('.tab').forEach(function (s) { s.classList.toggle('hidden', s.id !== 'tDaily'); });
+  $('tabs').querySelectorAll('button').forEach(function (b) { b.classList.remove('on'); });
+  $('dUnit').value = unit; $('dDate').value = date; loadDaily();
+}
+
+// ---------- ตรวจสอบย้อนกลับ ----------
+$('fAudit').addEventListener('submit', function (e) {
+  e.preventDefault();
+  authed('searchAudit', { doc: $('aDoc').value.trim(), date: $('aDate').value, unit: $('aUnit').value, email: $('aEmail').value.trim() }).then(function (r) {
+    var d = r.doc, card = $('aDocCard');
+    card.classList.toggle('hidden', !d);
+    if (d) {
+      var kv = function (k, v) { return '<div style="display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid #C8D0DB"><span class="muted">' + k + '</span><span style="text-align:right">' + v + '</span></div>'; };
+      card.innerHTML = '<div class="row" style="align-items:center;gap:8px"><h2>ข้อมูลเอกสาร</h2><span class="chip ' + (d.status === 'ยกเลิก' ? 'r' : d.status === 'ปกติ' ? 'g' : 'y') + '">' + esc(d.status) + '</span>' + (d.locked ? '<span class="chip b">วันที่ปิดยอดแล้ว · ล็อก</span>' : '') + '</div>' +
+        '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));column-gap:28px">' +
+        kv('เลขที่เอกสาร', '<b>' + esc(d.doc) + '</b>') + kv('จุดบริการ', esc(d.unit)) + kv('วันที่รายการ', esc(thDate(d.date) + ' ' + d.time)) + kv('ประเภท', esc(d.type)) +
+        kv('ชื่อบัญชี', esc(d.account)) + kv('รายละเอียด', esc(d.desc)) + kv('รับจาก/จ่ายให้', esc(d.party || '—')) + kv('จำนวนเงิน', d.status === 'ยกเลิก' ? '<s>' + money(d.amount) + '</s>' : money(d.amount)) +
+        kv('ผู้บันทึก', esc(d.by)) + kv('ผู้ขอยกเลิก', esc(d.cancelReq || '—')) + kv('ผู้อนุมัติยกเลิก', esc(d.cancelApp || '—')) + kv('เหตุผลที่ยกเลิก', esc(d.cancelReason || '—')) +
+        kv('อ้างอิงเลขที่เดิม', esc(d.ref || '—')) + kv('รายการที่บันทึกแทน', esc(d.replacedBy.join(', ') || '—')) +
+        kv('เอกสารแนบ', d.hasFile ? '<button class="btn sec sm" data-view="' + esc(d.doc) + '">📎 ดูไฟล์</button>' : '—') + '</div>';
+      bindFileButtons(card);
+    }
+    $('aTable').innerHTML = '<thead><tr><th>วันเวลา</th><th>ผู้ทำรายการ</th><th>จุดบริการ</th><th>การกระทำ</th><th>อ้างอิง</th><th>ค่าก่อน</th><th>ค่าหลัง</th><th>เหตุผล / หมายเหตุ</th></tr></thead><tbody>' +
+      (r.logs.slice().reverse().map(function (l) { return '<tr><td style="white-space:nowrap">' + esc(thDateTime(l.at)) + '</td><td>' + esc(l.email) + '</td><td>' + esc(l.unit) + '</td><td>' + esc(l.action) + '</td><td>' + esc(l.ref) + '</td><td class="muted">' + esc(l.oldV) + '</td><td>' + esc(l.newV) + '</td><td>' + esc(l.reason) + '</td></tr>'; }).join('') || '<tr><td colspan="8" class="muted">ไม่พบประวัติตามเงื่อนไข</td></tr>') + '</tbody>';
+  }).catch(function (e) { toast(e.message); });
+});
+
+// ---------- ผู้ใช้งาน ----------
+function loadUsers() { authed('listUsers').then(renderUsers).catch(function (e) { toast(e.message); }); }
+function renderUsers(list) {
+  $('uTable').innerHTML = '<thead><tr><th>อีเมล</th><th>ชื่อ</th><th>บทบาท</th><th>จุดบริการ</th><th>สถานะ</th><th>จัดการ</th></tr></thead><tbody>' + list.map(function (u, i) {
+    return '<tr style="' + (u.active ? '' : 'opacity:.75') + '"><td>' + esc(u.email) + '</td><td>' + esc(u.name) + '</td><td>' + esc(u.role) + '</td><td>' + esc(u.unit) + '</td><td><span class="chip ' + (u.active ? 'g' : '') + '">' + (u.active ? 'ใช้งาน' : 'ปิดใช้งาน') + '</span></td>' +
+      '<td><div class="row" style="gap:6px;flex-wrap:nowrap"><button class="btn sec sm" data-ue="' + i + '">แก้ไข</button><button class="btn sec sm" data-ur="' + i + '">รีเซ็ตรหัส</button><button class="btn ' + (u.active ? 'danger' : 'sec') + ' sm" data-ua="' + i + '">' + (u.active ? 'ปิดใช้งาน' : 'เปิดใช้งาน') + '</button></div></td></tr>';
+  }).join('') + '</tbody>';
+  $('uTable').querySelectorAll('[data-ue]').forEach(function (b) { b.onclick = function () { var u = list[b.getAttribute('data-ue')]; S.editUser = u.email; $('uTitle').textContent = 'แก้ไขผู้ใช้งาน'; $('uEmail').value = u.email; $('uEmail').disabled = true; $('uName').value = u.name; $('uRole').value = u.role; $('uUnit').value = u.unit; $('uPwBox').classList.add('hidden'); $('uSave').textContent = 'บันทึกการแก้ไข'; $('uCancel').classList.remove('hidden'); syncUnit(); }; });
+  $('uTable').querySelectorAll('[data-ua]').forEach(function (b) { b.onclick = function () { var u = list[b.getAttribute('data-ua')]; if (!confirm((u.active ? 'ปิดใช้งาน ' : 'เปิดใช้งาน ') + u.email + '?')) return; authed('setUserActive', u.email, !u.active).then(renderUsers).catch(function (e) { toast(e.message); }); }; });
+  $('uTable').querySelectorAll('[data-ur]').forEach(function (b) { b.onclick = function () { var u = list[b.getAttribute('data-ur')]; var pw = prompt('ตั้งรหัสผ่านชั่วคราวให้ ' + u.email + ' (อย่างน้อย 8 ตัวอักษร)'); if (!pw) return; authed('resetPassword', u.email, pw).then(function () { toast('รีเซ็ตรหัสผ่านแล้ว ผู้ใช้ต้องเปลี่ยนเมื่อเข้าระบบครั้งถัดไป'); }).catch(function (e) { toast(e.message); }); }; });
+}
+function syncUnit() { var wide = ['ผู้จัดการ', 'ผู้บริหาร', 'ผู้ดูแลระบบ'].indexOf($('uRole').value) >= 0; if (wide) $('uUnit').value = 'ALL'; else if ($('uUnit').value === 'ALL') $('uUnit').selectedIndex = 0; $('uUnit').disabled = wide; }
+$('uRole').onchange = syncUnit;
+function resetUserForm() { S.editUser = null; $('fUser').reset(); $('uEmail').disabled = false; $('uTitle').textContent = 'เพิ่มผู้ใช้งานใหม่'; $('uSave').textContent = 'เพิ่มผู้ใช้'; $('uPwBox').classList.remove('hidden'); $('uCancel').classList.add('hidden'); $('uErr').textContent = ''; syncUnit(); }
+$('uCancel').onclick = resetUserForm;
+$('fUser').addEventListener('submit', function (e) {
+  e.preventDefault(); $('uErr').textContent = '';
+  var isNew = !S.editUser;
+  authed('saveUser', { email: isNew ? $('uEmail').value : S.editUser, name: $('uName').value, role: $('uRole').value, unit: $('uUnit').value, tempPassword: $('uPw').value }, isNew)
+    .then(function (list) { renderUsers(list); resetUserForm(); toast('บันทึกผู้ใช้เรียบร้อย'); }).catch(function (err) { $('uErr').textContent = err.message; });
+});
+
+// ---------- ผังบัญชี ----------
+function loadAccounts() { authed('listAccounts').then(renderAccounts).catch(function (e) { toast(e.message); }); }
+function renderAccounts(list) {
+  S.accList = list;
+  var q = ($('acSearch').value || '').trim().toLowerCase();
+  var shown = q ? list.filter(function (a) {
+    return (a.code + ' ' + a.name + ' ' + a.type).toLowerCase().indexOf(q) >= 0;
+  }) : list;
+  $('acTable').innerHTML = '<thead><tr><th>ลำดับ</th><th>รหัส</th><th>ชื่อบัญชี</th><th>ประเภท</th><th>สถานะ</th><th>จัดการ</th></tr></thead><tbody>' + (shown.length ? shown.map(function (a, i) {
+    return '<tr style="' + (a.active ? '' : 'opacity:.75') + '"><td>' + a.sort + '</td><td>' + esc(a.code) + '</td><td>' + esc(a.name) + '</td><td><span class="chip ' + (a.type === 'รับ' ? 'g' : 'o') + '">' + esc(a.type) + '</span></td><td>' + (a.active ? 'ใช้งาน' : 'ปิดใช้') + '</td>' +
+      '<td><div class="row" style="gap:6px;flex-wrap:nowrap"><button class="btn sec sm" data-ae="' + i + '">แก้ไข</button><button class="btn ' + (a.active ? 'danger' : 'sec') + ' sm" data-aa="' + i + '">' + (a.active ? 'ปิดใช้' : 'เปิดใช้') + '</button></div></td></tr>';
+  }).join('') : '<tr><td colspan="6" class="muted">ไม่พบบัญชีที่ค้นหา</td></tr>') + '</tbody>';
+  $('acTable').querySelectorAll('[data-ae]').forEach(function (b) { b.onclick = function () { var a = shown[b.getAttribute('data-ae')]; S.editAcc = a.code; $('acTitle').textContent = 'แก้ไขชื่อบัญชี'; $('acCode').value = a.code; $('acCode').disabled = true; $('acName').value = a.name; $('acType').value = a.type; $('acSort').value = a.sort; $('acSave').textContent = 'บันทึกการแก้ไข'; $('acCancel').classList.remove('hidden'); }; });
+  $('acTable').querySelectorAll('[data-aa]').forEach(function (b) { b.onclick = function () { var a = shown[b.getAttribute('data-aa')]; authed('setAccountActive', a.code, !a.active).then(function (l) { renderAccounts(l); refreshBoot(); }).catch(function (e) { toast(e.message); }); }; });
+}
+$('acSearch').addEventListener('input', function () { if (S.accList) renderAccounts(S.accList); });
+function resetAccForm() { S.editAcc = null; $('fAccount').reset(); $('acCode').disabled = false; $('acTitle').textContent = 'เพิ่มชื่อบัญชี'; $('acSave').textContent = 'เพิ่มชื่อบัญชี'; $('acCancel').classList.add('hidden'); $('acErr').textContent = ''; }
+$('acCancel').onclick = resetAccForm;
+$('fAccount').addEventListener('submit', function (e) {
+  e.preventDefault(); $('acErr').textContent = '';
+  var isNew = !S.editAcc;
+  authed('saveAccount', { code: isNew ? $('acCode').value : S.editAcc, name: $('acName').value, type: $('acType').value, sort: $('acSort').value }, isNew)
+    .then(function (l) { renderAccounts(l); resetAccForm(); refreshBoot(); toast('บันทึกผังบัญชีเรียบร้อย'); }).catch(function (err) { $('acErr').textContent = err.message; });
+});
+function refreshBoot() { authed('getBootstrap').then(function (b) { S.boot.accounts = b.accounts; setMode(S.mode); }); }
+
+// ---------- จัดรูปแบบช่องวันที่เป็น วัน/เดือน/ปี พ.ศ. ----------
+(function () {
+  var desc = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value');
+  function fmtDMY(v) {
+    if (!v || !/^\d{4}-\d{2}-\d{2}$/.test(v)) return '';
+    var p = v.split('-');
+    return p[2] + '/' + p[1] + '/' + (Number(p[0]) + 543);
+  }
+  function syncDateEl(el) {
+    if (el && el.type === 'date') el.setAttribute('data-dmy', fmtDMY(desc.get.call(el)));
+  }
+  function hookDateEl(el) {
+    if (!el || el._dmyHooked) return;
+    el._dmyHooked = true;
+    Object.defineProperty(el, 'value', {
+      configurable: true,
+      get: function () { return desc.get.call(this); },
+      set: function (v) { desc.set.call(this, v); syncDateEl(this); }
+    });
+    syncDateEl(el);
+  }
+  document.querySelectorAll('input[type="date"]').forEach(hookDateEl);
+  document.addEventListener('input', function (e) { syncDateEl(e.target); });
+  document.addEventListener('change', function (e) { syncDateEl(e.target); });
+  document.addEventListener('click', function (e) {
+    var el = e.target;
+    if (el && el.tagName === 'INPUT' && el.type === 'date' && !el.disabled && el.showPicker) {
+      try { el.showPicker(); } catch (_) {}
+    }
+  });
+})();
+
+// ---------- เริ่มทำงาน ----------
+(function () {
+  var t = null; try { t = sessionStorage.getItem('cashTok'); } catch (e) { }
+  if (t) { S.token = t; start(); } else { show('vLogin'); }
+})();
+</script>
+</body>
+</html>
