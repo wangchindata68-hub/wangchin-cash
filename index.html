@@ -173,7 +173,7 @@ h1,h2{font-weight:700}
             <input id="fAccSearch" type="search" placeholder="พิมพ์ค้นหารหัส หรือชื่อบัญชี..." autocomplete="off">
             <select id="fAcc" required></select>
             <span class="muted">รายชื่อบัญชีกำหนดโดยผู้ดูแลระบบ ระบบเติมรหัสบัญชีให้อัตโนมัติ</span></div>
-          <div class="f"><label for="fDesc">รายละเอียด</label><input id="fDesc" maxlength="200" required></div>
+          <div class="f"><label for="fDesc">รายละเอียด (ต้องระบุ)</label><input id="fDesc" maxlength="200" required placeholder="เช่น ซื้อวัตถุดิบเข้าครัว"></div>
           <div class="f"><label for="fParty" id="fPartyLbl">รับเงินจาก</label><input id="fParty" maxlength="120"></div>
           <div class="f"><label for="fAmt">จำนวนเงิน (บาท)</label><input id="fAmt" type="number" step="0.01" required style="text-align:right;font-size:18px;font-weight:600">
             <span class="muted">ใส่เครื่องหมาย - หน้าจำนวนเงิน (เช่น -500) ในหมวดเดิมเพื่อหักล้างยอดที่ผิด พร้อมระบุเลขที่เดิมในช่องอ้างอิง (หรือใส่ 0 เมื่อกดแก้ไขรายการ)</span></div>
@@ -279,7 +279,7 @@ h1,h2{font-weight:700}
       </div>
     </form>
     <div class="card hidden" id="aDocCard" style="margin-top:16px"></div>
-    <div class="card" style="margin-top:16px"><div class="row" style="justify-content:space-between"><h2>ประวัติ</h2><span class="muted">เรียงจากล่าสุด · แก้ไขหรือลบไม่ได้</span></div><div class="scroll"><table class="t" id="aTable"></table></div></div>
+    <div class="card" style="margin-top:16px"><div class="row" style="justify-content:space-between"><h2>ประวัติ</h2><span class="muted">เรียงจากล่าสุด · แก้ไขหรือลบไม่ได้ · รายละเอียดรายการแสดงตามข้อมูลล่าสุดของเอกสาร</span></div><div class="scroll"><table class="t" id="aTable"></table></div></div>
   </section>
 
   <!-- 5 ผู้ใช้งาน -->
@@ -645,12 +645,24 @@ function loadDaily() {
   return authed('getDaily', $('dDate').value, $('dUnit').value).then(renderDaily).catch(function (e) { toast(e.message); });
 }
 
+// รายละเอียดต้องอ่านเข้าใจได้ ไม่ใช่แค่เว้นวรรค ขีด ตัวเลข หรือชื่อบัญชีซ้ำ
+function descError(desc, accLabel) {
+  var norm = function (v) { return String(v || '').replace(/\s+/g, '').toLowerCase(); };
+  var t = norm(desc), acc = norm(accLabel), name = norm(String(accLabel || '').replace(/^\s*\d+\s*/, ''));
+  if (!t) return 'กรุณาระบุรายละเอียดของรายการ';
+  if (t.length < 5 || (t.match(/[A-Za-z\u0E01-\u0E4E]/g) || []).length < 2) return 'กรุณาระบุรายละเอียดให้ชัดเจน อย่างน้อย 5 ตัวอักษร เช่น ซื้อวัตถุดิบเข้าครัว';
+  if (t === acc || t === name) return 'รายละเอียดซ้ำกับชื่อบัญชี กรุณาระบุว่ารับหรือจ่ายเป็นค่าอะไร';
+  return '';
+}
 $('fTxn').addEventListener('submit', function (e) {
   e.preventDefault(); $('fErr').textContent = '';
+  var accOpt = $('fAcc').options[$('fAcc').selectedIndex];
+  var dErr = descError($('fDesc').value, accOpt ? accOpt.textContent : '');
+  if (dErr) { $('fErr').textContent = dErr; $('fDesc').focus(); return; }
   if (S.editDoc) {
     var reason = $('fEditReason').value.trim();
     if (reason.length < 5) { $('fErr').textContent = 'กรุณาระบุเหตุผลที่แก้ไขอย่างน้อย 5 ตัวอักษร'; return; }
-    authed('editTxn', { doc: S.editDoc, type: S.mode, accountCode: $('fAcc').value, description: $('fDesc').value,
+    authed('editTxn', { doc: S.editDoc, type: S.mode, accountCode: $('fAcc').value, description: $('fDesc').value.trim(),
       party: $('fParty').value, amount: $('fAmt').value, refDoc: $('fRef').value, reason: reason, unit: $('dUnit').value })
       .then(function (d) {
         resetTxnForm();
@@ -659,7 +671,7 @@ $('fTxn').addEventListener('submit', function (e) {
     return;
   }
   readAttach(S.mode === 'จ่าย' ? $('fFile').files[0] : null).then(function (file) {
-    return authed('recordTxn', { date: $('dDate').value, type: S.mode, accountCode: $('fAcc').value, description: $('fDesc').value,
+    return authed('recordTxn', { date: $('dDate').value, type: S.mode, accountCode: $('fAcc').value, description: $('fDesc').value.trim(),
       party: $('fParty').value, amount: $('fAmt').value, refDoc: $('fRef').value, unit: $('dUnit').value })
       .then(function (d) {
         resetTxnForm();
@@ -979,6 +991,54 @@ function openUnitDaily(unit, date) {
 }
 
 // ---------- ตรวจสอบย้อนกลับ ----------
+// ประวัติเก็บเฉพาะชื่อบัญชีและยอดเงิน จึงดึงรายละเอียดจากตัวรายการมาแสดงคู่กันตามเลขที่เอกสาร
+var auditSeq = 0;
+function auditDocInfo(ref) { // PV-MKT-691224-017 -> { unit: 'MKT', date: '2026-12-24' }
+  var m = /^[RP]V-([A-Z0-9]+)-(\d{2})(\d{2})(\d{2})-\d+$/.exec(String(ref || ''));
+  return m ? { unit: m[1], date: (2500 + Number(m[2]) - 543) + '-' + m[3] + '-' + m[4] } : null;
+}
+function fillAuditDetails(logs) {
+  var seq = ++auditSeq, want = {}, found = {}, complete = false;
+  logs.forEach(function (l) { var i = auditDocInfo(l.ref); if (i) want[l.ref] = i; });
+  function missing() { return Object.keys(want).filter(function (k) { return !found[k]; }); }
+  function quiet() { api.quiet = true; try { return authed.apply(null, arguments); } finally { api.quiet = false; } }
+  function take(list) { (list || []).forEach(function (r) { if (want[r.doc]) found[r.doc] = r; }); }
+  function draw(done) {
+    if (seq !== auditSeq) return;
+    $('aTable').querySelectorAll('[data-adoc]').forEach(function (td) {
+      var k = td.getAttribute('data-adoc'), r = found[k];
+      if (r) td.innerHTML = (esc(r.desc) || '<span class="muted">ไม่ได้ระบุ</span>') + (r.party ? '<div class="muted">' + esc(r.party) + '</div>' : '');
+      else if (want[k]) td.innerHTML = '<span class="muted">' + (done ? '—' : 'กำลังโหลด…') + '</span>';
+    });
+  }
+  // ดึงทีละวันต่อจุดบริการ เรียงจากล่าสุด
+  function byDay() {
+    var keys = {};
+    missing().forEach(function (k) { keys[want[k].date + '|' + want[k].unit] = 1; });
+    return Object.keys(keys).sort().reverse().reduce(function (p, key) {
+      return p.then(function () {
+        if (seq !== auditSeq) return;
+        var a = key.split('|');
+        var req = S.boot.perms.overview
+          ? quiet('getOverviewPays', { unit: a[1], type: '', from: a[0], to: a[0] }).then(function (x) { take(x.pays); })
+          : quiet('getDaily', a[0], a[1]).then(function (x) { take(x.rows); });
+        return req.catch(function () { }).then(function () { draw(false); });
+      });
+    }, Promise.resolve());
+  }
+  if (!missing().length) return;
+  draw(false);
+  var first = Promise.resolve();
+  if (S.boot.perms.overview) {
+    var ds = missing().map(function (k) { return want[k].date; }).sort();
+    first = quiet('getOverviewPays', { unit: $('aUnit').value, type: '', from: ds[0], to: ds[ds.length - 1] }).then(function (x) {
+      take(x.pays);
+      complete = !x.truncated;
+      draw(false);
+    }).catch(function () { });
+  }
+  first.then(function () { return complete ? null : byDay(); }).then(function () { draw(true); });
+}
 $('fAudit').addEventListener('submit', function (e) {
   e.preventDefault();
   authed('searchAudit', { doc: $('aDoc').value.trim(), date: $('aDate').value, unit: $('aUnit').value, email: $('aEmail').value.trim() }).then(function (r) {
@@ -995,8 +1055,9 @@ $('fAudit').addEventListener('submit', function (e) {
         kv('เอกสารแนบ', d.hasFile ? '<button class="btn sec sm" data-view="' + esc(d.doc) + '">📎 ดูไฟล์</button>' : '—') + '</div>';
       bindFileButtons(card);
     }
-    $('aTable').innerHTML = '<thead><tr><th>วันเวลา</th><th>ผู้ทำรายการ</th><th>จุดบริการ</th><th>การกระทำ</th><th>อ้างอิง</th><th>ค่าก่อน</th><th>ค่าหลัง</th><th>เหตุผล / หมายเหตุ</th></tr></thead><tbody>' +
-      (r.logs.slice().reverse().map(function (l) { return '<tr><td style="white-space:nowrap">' + esc(thDateTime(l.at)) + '</td><td>' + esc(l.email) + '</td><td>' + esc(l.unit) + '</td><td>' + esc(l.action) + '</td><td>' + esc(l.ref) + '</td><td class="muted">' + esc(l.oldV) + '</td><td>' + esc(l.newV) + '</td><td>' + esc(l.reason) + '</td></tr>'; }).join('') || '<tr><td colspan="8" class="muted">ไม่พบประวัติตามเงื่อนไข</td></tr>') + '</tbody>';
+    $('aTable').innerHTML = '<thead><tr><th>วันเวลา</th><th>ผู้ทำรายการ</th><th>จุดบริการ</th><th>การกระทำ</th><th>อ้างอิง</th><th>รายละเอียดรายการ</th><th>ค่าก่อน</th><th>ค่าหลัง</th><th>เหตุผล / หมายเหตุ</th></tr></thead><tbody>' +
+      (r.logs.slice().reverse().map(function (l) { return '<tr><td style="white-space:nowrap">' + esc(thDateTime(l.at)) + '</td><td>' + esc(l.email) + '</td><td>' + esc(l.unit) + '</td><td>' + esc(l.action) + '</td><td>' + esc(l.ref) + '</td><td data-adoc="' + esc(l.ref) + '"></td><td class="muted">' + esc(l.oldV) + '</td><td>' + esc(l.newV) + '</td><td>' + esc(l.reason) + '</td></tr>'; }).join('') || '<tr><td colspan="9" class="muted">ไม่พบประวัติตามเงื่อนไข</td></tr>') + '</tbody>';
+    fillAuditDetails(r.logs);
   }).catch(function (e) { toast(e.message); });
 });
 
