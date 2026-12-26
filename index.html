@@ -683,6 +683,29 @@ $('fTxn').addEventListener('submit', function (e) {
   }).catch(function (err) { $('fErr').textContent = err.message; });
 });
 
+// ---------- ร่างผลตรวจนับ: ตัวเลขที่พิมพ์ไว้แต่ยังไม่ได้บันทึก เก็บแยกตามผู้ใช้ จุดบริการ และวันที่ ----------
+var DRAFT = {};
+function draftKey(d) { return 'cashDraft|' + S.boot.user.email + '|' + d.unit + '|' + d.date; }
+function getDraft(d) {
+  var k = draftKey(d);
+  if (!(k in DRAFT)) { try { DRAFT[k] = JSON.parse(sessionStorage.getItem(k)); } catch (e) { DRAFT[k] = null; } }
+  return DRAFT[k];
+}
+function setDraft(d, v) {
+  var k = draftKey(d); DRAFT[k] = v;
+  try { v ? sessionStorage.setItem(k, JSON.stringify(v)) : sessionStorage.removeItem(k); } catch (e) { }
+}
+function keepDraft() {
+  if (!S.day || S.day.locked) return;
+  setDraft(S.day, { counts: readCounts(), items: readReconItems() });
+  showCountInfo();
+}
+function showCountInfo() {
+  var d = S.day, c = d.count, draft = !d.locked && getDraft(d);
+  $('cInfo').textContent = (draft ? 'มีตัวเลขที่ยังไม่ได้บันทึก · ' : '') + (c ? 'บันทึกล่าสุด ' + thDateTime(c.at) + ' โดย ' + c.countedBy + (c.verifiedBy ? ' · ตรวจสอบแล้วโดย ' + c.verifiedBy : (d.locked ? ' · รอหัวหน้าจุดบริการตรวจสอบ' : '')) : 'ยังไม่ได้บันทึกผลตรวจนับ');
+  $('cInfo').style.color = draft ? '#8C1A11' : '';
+}
+
 function renderDaily(d) {
   S.day = d; var p = S.boot.perms, own = S.boot.user.unit === d.unit || !!p.pickUnit, canAct = own && !d.locked;
   $('dUnitName').textContent = d.unitName + ' · ' + thDate(d.date);
@@ -729,13 +752,15 @@ function renderDaily(d) {
   // ตรวจนับ
   $('countCard').classList.toggle('hidden', !(p.count && own));
   var c = d.count;
-  S.boot.denoms.forEach(function (v) { var el = $('cnt_' + String(v).replace('.', '_')); if (el) { el.value = c ? c.counts[v] : 0; el.disabled = !canAct; } });
-  renderReconRows(c && c.items ? c.items : [], canAct);
+  if (d.locked) setDraft(d, null);
+  var shown = (canAct && getDraft(d)) || c; // ยังไม่ได้บันทึกให้คงตัวเลขที่พิมพ์ไว้
+  S.boot.denoms.forEach(function (v) { var el = $('cnt_' + String(v).replace('.', '_')); if (el) { el.value = shown ? (shown.counts[v] || 0) : 0; el.disabled = !canAct; } });
+  renderReconRows(shown && shown.items ? shown.items : [], canAct);
   var hasLegacyNote = !!(c && c.note && (!c.items || !c.items.length));
   $('cLegacyNote').textContent = hasLegacyNote ? 'หมายเหตุเดิม: ' + c.note : '';
   $('cLegacyNote').classList.toggle('hidden', !hasLegacyNote);
   $('cAddRecon').disabled = !canAct;
-  $('cInfo').textContent = c ? 'บันทึกล่าสุด ' + thDateTime(c.at) + ' โดย ' + c.countedBy + (c.verifiedBy ? ' · ตรวจสอบแล้วโดย ' + c.verifiedBy : (d.locked ? ' · รอหัวหน้าจุดบริการตรวจสอบ' : '')) : 'ยังไม่ได้บันทึกผลตรวจนับ';
+  showCountInfo();
   $('cSave').disabled = !canAct; $('cClose').classList.toggle('hidden', !p.close); $('cClose').disabled = !canAct || !c;
   var canVerify = !!(p.verify && own && d.locked && c && !c.verifiedBy);
   $('cVerify').classList.toggle('hidden', !canVerify);
@@ -752,10 +777,11 @@ function addReconRow(desc, amount, disabled) {
   inputs[1].value = (amount !== undefined && amount !== null && amount !== '') ? amount : '';
   inputs[0].disabled = !!disabled;
   inputs[1].disabled = !!disabled;
-  inputs[1].oninput = calcCount;
+  inputs[0].oninput = keepDraft;
+  inputs[1].oninput = function () { calcCount(); keepDraft(); };
   var delBtn = tr.querySelector('button');
   delBtn.disabled = !!disabled;
-  delBtn.onclick = function () { tr.remove(); ensureReconPlaceholder(disabled); calcCount(); };
+  delBtn.onclick = function () { tr.remove(); ensureReconPlaceholder(disabled); calcCount(); keepDraft(); };
   $('cReconBody').appendChild(tr);
 }
 function ensureReconPlaceholder(disabled) {
@@ -787,7 +813,7 @@ function buildCountTable() {
   }).join('');
   $('cTable').innerHTML = '<thead><tr><th>ประเภท</th><th>ชนิดราคา (บาท)</th><th class="num">จำนวน (ฉบับ/เหรียญ)</th><th class="num">จำนวนเงิน (บาท)</th></tr></thead><tbody>' + rows +
     '</tbody><tfoot><tr><td></td><td>รวมเงินสดที่นับได้</td><td class="num" id="cPieces">0</td><td class="num" id="cTotal2">0.00</td></tr></tfoot>';
-  $('cTable').querySelectorAll('input').forEach(function (i) { i.oninput = calcCount; });
+  $('cTable').querySelectorAll('input').forEach(function (i) { i.oninput = function () { calcCount(); keepDraft(); }; });
 }
 function readCounts() { var o = {}; S.boot.denoms.forEach(function (v) { o[v] = Number($('cnt_' + String(v).replace('.', '_')).value) || 0; }); return o; }
 function styleDiffBox(boxId, lblId, valId, prefix, diff) {
@@ -814,10 +840,14 @@ function calcCount() {
 }
 $('cSave').onclick = function () {
   $('cErr').textContent = '';
-  authed('saveCashCount', $('dDate').value, readCounts(), readReconItems(), $('dUnit').value).then(function (d) { renderDaily(d); toast('บันทึกผลตรวจนับเรียบร้อย'); }).catch(function (e) { $('cErr').textContent = e.message; });
+  var day = S.day, counts = readCounts(), items = readReconItems(), sent = JSON.stringify({ counts: counts, items: items });
+  authed('saveCashCount', $('dDate').value, counts, items, $('dUnit').value).then(function (d) {
+    if (JSON.stringify(getDraft(day)) === sent) setDraft(day, null); // ล้างร่างเฉพาะชุดที่บันทึกแล้ว
+    renderDaily(d); toast('บันทึกผลตรวจนับเรียบร้อย'); }).catch(function (e) { $('cErr').textContent = e.message; });
 };
 $('cClose').onclick = function () {
   $('cErr').textContent = '';
+  if (getDraft(S.day)) { $('cErr').textContent = 'มีตัวเลขตรวจนับที่ยังไม่ได้บันทึก กรุณากด "บันทึกผลตรวจนับ" ก่อนปิดยอด'; return; }
   if (!confirm('ยืนยันปิดยอดวันที่ ' + thDate($('dDate').value) + '? หลังปิดยอดจะบันทึกหรือแก้ไขรายการของวันนี้ไม่ได้อีก')) return;
   authed('closeDay', $('dDate').value, '', $('dUnit').value).then(function (d) { renderDaily(d); toast('ปิดยอดประจำวันเรียบร้อย'); }).catch(function (e) { $('cErr').textContent = e.message; });
 };
