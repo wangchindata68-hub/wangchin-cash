@@ -439,6 +439,7 @@ function start() {
     $('uUnit').innerHTML = unitOpts + '<option value="ALL">ทุกจุดบริการ</option>';
     $('oPayUnit').innerHTML = '<option value="">ทุกจุดบริการ</option>' + unitOpts;
     ['dDate', 'rFrom', 'rTo', 'oDate', 'oPayFrom', 'oPayTo'].forEach(function (i) { $(i).value = b.today; $(i).max = b.today; });
+    $('dDate').max = $('dDate').value = b.workDate || b.today; // วันหยุดเปิดเป็นวันทำการถัดไป
     var tabs = TABS.filter(function (t) { return t.ok(b.perms); });
     $('tabs').innerHTML = tabs.map(function (t) { return '<button type="button" data-tab="' + t.id + '">' + esc(t.label) + '</button>'; }).join('');
     $('tabs').querySelectorAll('button').forEach(function (btn) { btn.onclick = function () { openTab(btn.getAttribute('data-tab')); }; });
