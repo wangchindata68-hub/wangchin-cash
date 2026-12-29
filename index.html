@@ -52,6 +52,11 @@ table.t{width:100%;border-collapse:separate;border-spacing:0;font-size:14px}
 .chip{display:inline-block;white-space:nowrap;font-size:12px;font-weight:600;padding:2px 9px;border-radius:999px;background:#DAE1EB;color:#1C2633}
 .chip.g{background:#CFEBDD;color:#05432F}.chip.o{background:#F5D9C4;color:#6A2C07}.chip.y{background:#FBE7AA;color:#5A3C00}
 .chip.r{background:#F8D0CA;color:#8C1A11}.chip.b{background:#D2E0F2;color:#143A68}
+.dd{position:relative;display:flex;gap:6px}.dd input{flex:1;min-width:0}.dd>.btn{padding:0 14px}
+.dd-menu{position:absolute;top:100%;left:0;right:0;margin-top:4px;max-height:264px;overflow-y:auto;background:#fff;border:1px solid #A3AFBF;border-radius:8px;box-shadow:0 8px 20px rgba(0,0,0,.14);z-index:20}
+.dd-menu div{display:flex;border-bottom:1px solid #C8D0DB}
+.dd-menu button{border:none;background:transparent;color:#0B1220;min-height:40px;padding:6px 12px;cursor:pointer;text-align:left}
+.dd-menu button[data-use]{flex:1;min-width:0}.dd-menu button:hover{background:#E9EEF4}.dd-menu button[data-del]{color:#8C1A11}
 tr.cx td{color:#5B6677;text-decoration:line-through}
 tr.cx td.keep{text-decoration:none}
 .cnt{width:90px;height:38px;border:1px solid #A3AFBF;border-radius:6px;padding:0 8px;text-align:right}
@@ -173,7 +178,8 @@ h1,h2{font-weight:700}
             <input id="fAccSearch" type="search" placeholder="พิมพ์ค้นหารหัส หรือชื่อบัญชี..." autocomplete="off">
             <select id="fAcc" required></select>
             <span class="muted">รายชื่อบัญชีกำหนดโดยผู้ดูแลระบบ ระบบเติมรหัสบัญชีให้อัตโนมัติ</span></div>
-          <div class="f"><label for="fDesc">รายละเอียด (ต้องระบุ)</label><input id="fDesc" maxlength="200" required placeholder="เช่น ซื้อวัตถุดิบเข้าครัว"></div>
+          <div class="f"><label for="fDesc">รายละเอียด (ต้องระบุ)</label><div class="dd"><input id="fDesc" maxlength="200" required placeholder="เช่น ซื้อวัตถุดิบเข้าครัว" autocomplete="off"><button type="button" id="fDescBtn" class="btn sec" aria-label="รายละเอียดที่เคยใช้" aria-expanded="false" title="รายละเอียดที่เคยใช้" disabled>▼</button>
+              <div id="fDescMenu" class="dd-menu hidden"></div></div></div>
           <div class="f"><label for="fParty" id="fPartyLbl">รับเงินจาก</label><input id="fParty" maxlength="120"></div>
           <div class="f"><label for="fAmt">จำนวนเงิน (บาท)</label><input id="fAmt" type="number" step="0.01" required style="text-align:right;font-size:18px;font-weight:600">
             <span class="muted">ใส่เครื่องหมาย - หน้าจำนวนเงิน (เช่น -500) ในหมวดเดิมเพื่อหักล้างยอดที่ผิด พร้อมระบุเลขที่เดิมในช่องอ้างอิง (หรือใส่ 0 เมื่อกดแก้ไขรายการ)</span></div>
@@ -475,11 +481,13 @@ function renderAccSelect() {
     $('fAcc').value = filtered[0].code;
   }
   fileHint();
+  drawDescHints();
 }
 $('fAccSearch').addEventListener('input', renderAccSelect);
 
 function setMode(m) {
   S.mode = m; var isIn = m === 'รับ';
+  openDescMenu(false);
   $('segIn').className = isIn ? 'on-in' : ''; $('segOut').className = isIn ? '' : 'on-out';
   $('fSave').textContent = S.editDoc ? 'บันทึกการแก้ไข' : (isIn ? 'บันทึกรับเงิน' : 'บันทึกจ่ายเงิน');
   $('fSave').className = 'btn ' + (isIn ? 'in' : 'out');
@@ -494,6 +502,7 @@ function startEditTxn(r) {
   S.editDoc = r.doc;
   setMode(r.type);
   $('fAcc').value = r.accCode;
+  drawDescHints();
   $('fDesc').value = r.desc;
   $('fParty').value = r.party || '';
   $('fAmt').value = r.amount;
@@ -523,6 +532,7 @@ function startOffsetTxn(r) {
     $('fErr').textContent = 'บัญชี ' + r.accCode + ' ' + r.accName + ' ถูกปิดใช้งาน กรุณาเลือกชื่อบัญชีใหม่';
   }
   fileHint();
+  drawDescHints();
   $('fDesc').value = ('หักล้าง ' + r.doc + (r.desc ? ' · ' + r.desc : '')).slice(0, 200);
   $('fParty').value = r.party || '';
   $('fAmt').value = -Math.abs(r.amount);
@@ -536,6 +546,7 @@ function fileHint() {
   $('fFileHint').innerHTML = exp ? '<b style="color:#8F3F10">หมวดค่าใช้จ่าย แนะนำให้แนบใบเสร็จ/ใบเบิก</b> · PDF หรือรูปภาพ ไม่เกิน 5 MB' : 'PDF หรือรูปภาพ ไม่เกิน 5 MB · รูปถ่ายจะถูกย่อขนาดให้อัตโนมัติ';
 }
 $('fAcc').addEventListener('change', fileHint);
+$('fAcc').addEventListener('change', function () { openDescMenu(false); drawDescHints(); });
 // อ่านไฟล์เป็น base64 · รูปภาพย่อด้านยาวไม่เกิน 1600px เป็น JPEG เพื่อให้ส่งเร็ว
 function readAttach(file) {
   return new Promise(function (resolve, reject) {
@@ -646,6 +657,49 @@ function loadDaily() {
   return authed('getDaily', $('dDate').value, $('dUnit').value).then(renderDaily).catch(function (e) { toast(e.message); });
 }
 
+// ---------- จำรายละเอียด: เก็บในเครื่องนี้ แยกตามจุดบริการ ประเภทรับ/จ่าย และบัญชี ----------
+var DESC_MAX = 30;
+function descStoreKey(unit) { return 'cashDesc:' + unit; }
+function loadDescs(unit) { try { return JSON.parse(localStorage.getItem(descStoreKey(unit))) || {}; } catch (e) { return {}; } }
+function saveDescs(unit, v) { try { localStorage.setItem(descStoreKey(unit), JSON.stringify(v)); } catch (e) { } }
+// used = true เมื่อเพิ่งกดบันทึก · false เมื่อเรียนรู้จากรายการในตาราง (ไม่นับซ้ำ และไม่คืนคำที่ลบแล้ว)
+function learnDesc(store, type, acc, desc, amount, used) {
+  desc = String(desc || '').trim();
+  if (!acc || !desc || !(Number(amount) > 0) || desc.indexOf('หักล้าง ') === 0) return;
+  var list = store[type + '|' + acc] = store[type + '|' + acc] || [];
+  var x = list.filter(function (i) { return i.d === desc; })[0];
+  if (!x) list.push(x = { d: desc, n: 0, t: 0 });
+  else if (!used) return;
+  if (used) { x.n++; x.t = Date.now(); delete x.off; }
+  if (list.length > DESC_MAX) { list.sort(descOrder); list.length = DESC_MAX; }
+}
+function descOrder(a, b) { return (a.off ? 1 : 0) - (b.off ? 1 : 0) || b.n - a.n || b.t - a.t; }
+function drawDescHints() {
+  var unit = $('dUnit').value, acc = $('fAcc').value, key = S.mode + '|' + acc;
+  var list = acc ? (loadDescs(unit)[key] || []).filter(function (i) { return !i.off; }).sort(descOrder) : [];
+  $('fDescBtn').disabled = !list.length;
+  if (!list.length) openDescMenu(false);
+  $('fDescMenu').innerHTML = list.map(function (i, n) {
+    return '<div><button type="button" data-use="' + n + '">' + esc(i.d) + '</button><button type="button" data-del="' + n + '" aria-label="ลบคำที่จำไว้: ' + esc(i.d) + '" title="ลบคำนี้">✕</button></div>';
+  }).join('');
+  $('fDescMenu').querySelectorAll('[data-use]').forEach(function (b) {
+    b.onclick = function () { $('fDesc').value = list[b.getAttribute('data-use')].d; $('fErr').textContent = ''; openDescMenu(false); $('fAmt').focus(); };
+  });
+  $('fDescMenu').querySelectorAll('[data-del]').forEach(function (b) {
+    b.onclick = function (e) {
+      e.stopPropagation(); // ลบแล้วให้รายการยังกางอยู่
+      var store = loadDescs(unit), d = list[b.getAttribute('data-del')].d;
+      (store[key] || []).forEach(function (i) { if (i.d === d) i.off = 1; });
+      saveDescs(unit, store); drawDescHints();
+    };
+  });
+}
+function openDescMenu(on) { $('fDescMenu').classList.toggle('hidden', !on); $('fDescBtn').setAttribute('aria-expanded', String(!!on)); }
+$('fDescBtn').onclick = function () { openDescMenu($('fDescMenu').classList.contains('hidden')); };
+document.addEventListener('click', function (e) { if (!e.target.closest('.dd')) openDescMenu(false); });
+document.addEventListener('keydown', function (e) { if (e.key === 'Escape') openDescMenu(false); });
+$('fDesc').addEventListener('input', function () { openDescMenu(false); });
+
 // รายละเอียดต้องอ่านเข้าใจได้ ไม่ใช่แค่เว้นวรรค ขีด ตัวเลข หรือชื่อบัญชีซ้ำ
 function descError(desc, accLabel) {
   var norm = function (v) { return String(v || '').replace(/\s+/g, '').toLowerCase(); };
@@ -672,9 +726,13 @@ $('fTxn').addEventListener('submit', function (e) {
     return;
   }
   readAttach(S.mode === 'จ่าย' ? $('fFile').files[0] : null).then(function (file) {
-    return authed('recordTxn', { date: $('dDate').value, type: S.mode, accountCode: $('fAcc').value, description: $('fDesc').value.trim(),
-      party: $('fParty').value, amount: $('fAmt').value, refDoc: $('fRef').value, unit: $('dUnit').value })
+    var sent = { date: $('dDate').value, type: S.mode, accountCode: $('fAcc').value, description: $('fDesc').value.trim(),
+      party: $('fParty').value, amount: $('fAmt').value, refDoc: $('fRef').value, unit: $('dUnit').value };
+    return authed('recordTxn', sent)
       .then(function (d) {
+        var store = loadDescs(sent.unit);
+        learnDesc(store, sent.type, sent.accountCode, sent.description, sent.amount, true);
+        saveDescs(sent.unit, store);
         resetTxnForm();
         if (file && d.savedDoc) startUpload(d.savedDoc, file, d.unit);
         renderDaily(d);
@@ -708,6 +766,9 @@ function showCountInfo() {
 
 function renderDaily(d) {
   S.day = d; var p = S.boot.perms, own = S.boot.user.unit === d.unit || !!p.pickUnit, canAct = own && !d.locked;
+  var known = loadDescs(d.unit);
+  d.rows.forEach(function (r) { if (r.status !== 'ยกเลิก') learnDesc(known, r.type, r.accCode, r.desc, r.amount, false); });
+  saveDescs(d.unit, known); drawDescHints();
   $('dUnitName').textContent = d.unitName + ' · ' + thDate(d.date);
   $('dLock').innerHTML = d.locked ? '<span class="chip b">ปิดยอดแล้ว โดย ' + esc(d.closedBy) + ' ' + esc(thDateTime(d.closedAt)) + ' · ล็อก</span>' : '';
   $('formCard').classList.toggle('hidden', !(p.record && own));
