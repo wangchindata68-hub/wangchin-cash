@@ -481,7 +481,7 @@ function renderAccSelect() {
     $('fAcc').value = filtered[0].code;
   }
   fileHint();
-  drawDescHints();
+  loadDescHints();
 }
 $('fAccSearch').addEventListener('input', renderAccSelect);
 
@@ -502,7 +502,7 @@ function startEditTxn(r) {
   S.editDoc = r.doc;
   setMode(r.type);
   $('fAcc').value = r.accCode;
-  drawDescHints();
+  loadDescHints();
   $('fDesc').value = r.desc;
   $('fParty').value = r.party || '';
   $('fAmt').value = r.amount;
@@ -532,7 +532,7 @@ function startOffsetTxn(r) {
     $('fErr').textContent = 'บัญชี ' + r.accCode + ' ' + r.accName + ' ถูกปิดใช้งาน กรุณาเลือกชื่อบัญชีใหม่';
   }
   fileHint();
-  drawDescHints();
+  loadDescHints();
   $('fDesc').value = ('หักล้าง ' + r.doc + (r.desc ? ' · ' + r.desc : '')).slice(0, 200);
   $('fParty').value = r.party || '';
   $('fAmt').value = -Math.abs(r.amount);
@@ -546,7 +546,7 @@ function fileHint() {
   $('fFileHint').innerHTML = exp ? '<b style="color:#8F3F10">หมวดค่าใช้จ่าย แนะนำให้แนบใบเสร็จ/ใบเบิก</b> · PDF หรือรูปภาพ ไม่เกิน 5 MB' : 'PDF หรือรูปภาพ ไม่เกิน 5 MB · รูปถ่ายจะถูกย่อขนาดให้อัตโนมัติ';
 }
 $('fAcc').addEventListener('change', fileHint);
-$('fAcc').addEventListener('change', function () { openDescMenu(false); drawDescHints(); });
+$('fAcc').addEventListener('change', function () { openDescMenu(false); loadDescHints(); });
 // อ่านไฟล์เป็น base64 · รูปภาพย่อด้านยาวไม่เกิน 1600px เป็น JPEG เพื่อให้ส่งเร็ว
 function readAttach(file) {
   return new Promise(function (resolve, reject) {
@@ -657,40 +657,44 @@ function loadDaily() {
   return authed('getDaily', $('dDate').value, $('dUnit').value).then(renderDaily).catch(function (e) { toast(e.message); });
 }
 
-// ---------- จำรายละเอียด: เก็บในเครื่องนี้ แยกตามจุดบริการ ประเภทรับ/จ่าย และบัญชี ----------
-var DESC_MAX = 30;
-function descStoreKey(unit) { return 'cashDesc:' + unit; }
-function loadDescs(unit) { try { return JSON.parse(localStorage.getItem(descStoreKey(unit))) || {}; } catch (e) { return {}; } }
-function saveDescs(unit, v) { try { localStorage.setItem(descStoreKey(unit), JSON.stringify(v)); } catch (e) { } }
-// used = true เมื่อเพิ่งกดบันทึก · false เมื่อเรียนรู้จากรายการในตาราง (ไม่นับซ้ำ และไม่คืนคำที่ลบแล้ว)
-function learnDesc(store, type, acc, desc, amount, used) {
-  desc = String(desc || '').trim();
-  if (!acc || !desc || !(Number(amount) > 0) || desc.indexOf('หักล้าง ') === 0) return;
-  var list = store[type + '|' + acc] = store[type + '|' + acc] || [];
-  var x = list.filter(function (i) { return i.d === desc; })[0];
-  if (!x) list.push(x = { d: desc, n: 0, t: 0 });
-  else if (!used) return;
-  if (used) { x.n++; x.t = Date.now(); delete x.off; }
-  if (list.length > DESC_MAX) { list.sort(descOrder); list.length = DESC_MAX; }
+// ---------- จำรายละเอียด: ประวัติจากชีต ใช้ร่วมกันทุกเครื่อง ----------
+var DESC = { key: '', list: [] };
+function hiddenDescs(key) { try { return JSON.parse(localStorage.getItem('cashDescHide:' + key)) || []; } catch (e) { return []; } }
+function hideDesc(key, d, on) {
+  var v = hiddenDescs(key).filter(function (x) { return x !== d; });
+  if (on) v.push(d);
+  try { localStorage.setItem('cashDescHide:' + key, JSON.stringify(v)); } catch (e) { }
 }
-function descOrder(a, b) { return (a.off ? 1 : 0) - (b.off ? 1 : 0) || b.n - a.n || b.t - a.t; }
+function descKey(unit, type, acc) { return [unit, type, acc].join('|'); }
+function loadDescHints() {
+  var unit = $('dUnit').value, acc = $('fAcc').value, key = descKey(unit, S.mode, acc);
+  if (key === DESC.key) return drawDescHints();
+  DESC = { key: key, list: [] };
+  drawDescHints();
+  if (!acc) return;
+  var req;
+  api.quiet = true;
+  try { req = authed('getDescHistory', S.mode, acc, unit); } finally { api.quiet = false; }
+  req.then(function (list) {
+    if (DESC.key !== key) return;
+    DESC.list = list || []; drawDescHints();
+  }).catch(function () { if (DESC.key === key) DESC.key = ''; });
+}
 function drawDescHints() {
-  var unit = $('dUnit').value, acc = $('fAcc').value, key = S.mode + '|' + acc;
-  var list = acc ? (loadDescs(unit)[key] || []).filter(function (i) { return !i.off; }).sort(descOrder) : [];
+  var key = DESC.key, hide = hiddenDescs(key);
+  var list = DESC.list.filter(function (d) { return hide.indexOf(d) < 0; });
   $('fDescBtn').disabled = !list.length;
   if (!list.length) openDescMenu(false);
-  $('fDescMenu').innerHTML = list.map(function (i, n) {
-    return '<div><button type="button" data-use="' + n + '">' + esc(i.d) + '</button><button type="button" data-del="' + n + '" aria-label="ลบคำที่จำไว้: ' + esc(i.d) + '" title="ลบคำนี้">✕</button></div>';
+  $('fDescMenu').innerHTML = list.map(function (d, n) {
+    return '<div><button type="button" data-use="' + n + '">' + esc(d) + '</button><button type="button" data-del="' + n + '" aria-label="ซ่อนคำ: ' + esc(d) + '" title="ซ่อนคำนี้ในเครื่องนี้">✕</button></div>';
   }).join('');
   $('fDescMenu').querySelectorAll('[data-use]').forEach(function (b) {
-    b.onclick = function () { $('fDesc').value = list[b.getAttribute('data-use')].d; $('fErr').textContent = ''; openDescMenu(false); $('fAmt').focus(); };
+    b.onclick = function () { $('fDesc').value = list[b.getAttribute('data-use')]; $('fErr').textContent = ''; openDescMenu(false); $('fAmt').focus(); };
   });
   $('fDescMenu').querySelectorAll('[data-del]').forEach(function (b) {
     b.onclick = function (e) {
-      e.stopPropagation(); // ลบแล้วให้รายการยังกางอยู่
-      var store = loadDescs(unit), d = list[b.getAttribute('data-del')].d;
-      (store[key] || []).forEach(function (i) { if (i.d === d) i.off = 1; });
-      saveDescs(unit, store); drawDescHints();
+      e.stopPropagation(); // ซ่อนแล้วให้รายการยังกางอยู่
+      hideDesc(key, list[b.getAttribute('data-del')], true); drawDescHints();
     };
   });
 }
@@ -730,9 +734,8 @@ $('fTxn').addEventListener('submit', function (e) {
       party: $('fParty').value, amount: $('fAmt').value, refDoc: $('fRef').value, unit: $('dUnit').value };
     return authed('recordTxn', sent)
       .then(function (d) {
-        var store = loadDescs(sent.unit);
-        learnDesc(store, sent.type, sent.accountCode, sent.description, sent.amount, true);
-        saveDescs(sent.unit, store);
+        hideDesc(descKey(sent.unit, sent.type, sent.accountCode), sent.description, false);
+        DESC.key = ''; // ให้ดึงประวัติใหม่ครั้งถัดไป
         resetTxnForm();
         if (file && d.savedDoc) startUpload(d.savedDoc, file, d.unit);
         renderDaily(d);
@@ -766,9 +769,7 @@ function showCountInfo() {
 
 function renderDaily(d) {
   S.day = d; var p = S.boot.perms, own = S.boot.user.unit === d.unit || !!p.pickUnit, canAct = own && !d.locked;
-  var known = loadDescs(d.unit);
-  d.rows.forEach(function (r) { if (r.status !== 'ยกเลิก') learnDesc(known, r.type, r.accCode, r.desc, r.amount, false); });
-  saveDescs(d.unit, known); drawDescHints();
+  loadDescHints();
   $('dUnitName').textContent = d.unitName + ' · ' + thDate(d.date);
   $('dLock').innerHTML = d.locked ? '<span class="chip b">ปิดยอดแล้ว โดย ' + esc(d.closedBy) + ' ' + esc(thDateTime(d.closedAt)) + ' · ล็อก</span>' : '';
   $('formCard').classList.toggle('hidden', !(p.record && own));
