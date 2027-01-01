@@ -164,6 +164,7 @@ h1,h2{font-weight:700}
 
   <!-- 1 บันทึกประจำวัน -->
   <section id="tDaily" class="tab">
+    <div id="openDaysBar" class="hidden" role="alert" style="background:#fff4d6;border:1px solid #e0b94a;border-radius:8px;padding:10px 14px;margin-bottom:10px;font-weight:600"></div>
     <div class="row" style="align-items:flex-end">
       <div class="f" style="width:180px"><label for="dDate">วันที่</label><input id="dDate" type="date"></div>
       <div class="f" style="width:220px" id="dUnitBox"><label for="dUnit">จุดบริการ</label><select id="dUnit"></select></div>
@@ -768,6 +769,9 @@ function showCountInfo() {
 }
 
 function renderDaily(d) {
+  var od = d.openDays || [];
+  $('openDaysBar').classList.toggle('hidden', !od.length);
+  $('openDaysBar').textContent = od.length ? 'ยังไม่ปิดยอดวันที่ ' + od.map(thDate).join(', ') + ' กรุณาปิดยอดเรียงตามวัน' : '';
   S.day = d; var p = S.boot.perms, own = S.boot.user.unit === d.unit || !!p.pickUnit, canAct = own && !d.locked;
   loadDescHints();
   $('dUnitName').textContent = d.unitName + ' · ' + thDate(d.date);
